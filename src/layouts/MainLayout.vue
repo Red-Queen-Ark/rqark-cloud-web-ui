@@ -18,6 +18,8 @@ import Topbar from '@/components/Topbar.vue';
 import Alert from '@/components/Alert.vue';
 import { siderItems } from '@/config/siderbar';
 import { useUserConfigSync } from '@/composables/useUserConfigSync';
+import { useForceReload } from '@/composables/useForceReload';
 
 useUserConfigSync();
+useForceReload();
 </script>

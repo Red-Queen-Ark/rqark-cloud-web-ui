@@ -28,6 +28,7 @@ import { memory } from './memory';
 import { agentState } from './state';
 import { sops } from './sops';
 import { usage } from './usage';
+import { forceReload } from './forceReload';
 
 export const basis = {
   common,
@@ -60,4 +61,5 @@ export const basis = {
   agentState,
   sops,
   usage,
+  forceReload,
 };
