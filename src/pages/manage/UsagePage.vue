@@ -39,11 +39,19 @@
       </label>
 
       <label class="fieldset">
+        <span class="fieldset-legend">{{ t('usage.provider') }}</span>
+        <select id="usage-provider" v-model="providerId" data-testid="usage-provider" class="select select-sm" @change="load">
+          <option value="">{{ t('usage.providerAll') }}</option>
+          <option v-for="provider in providerOptions" :key="provider.id" :value="provider.id">{{ provider.label }}</option>
+        </select>
+      </label>
+
+      <label class="fieldset">
         <span class="fieldset-legend">{{ t('usage.model') }}</span>
-        <input id="usage-model" v-model="model" data-testid="usage-model" type="text" list="usage-model-options" :placeholder="t('usage.modelAll')" class="input input-sm" @change="load" />
-        <datalist id="usage-model-options">
-          <option v-for="name in modelNames" :key="name" :value="name"></option>
-        </datalist>
+        <select id="usage-model" v-model="model" data-testid="usage-model" class="select select-sm" @change="load">
+          <option value="">{{ t('usage.modelAll') }}</option>
+          <option v-for="name in modelNames" :key="name" :value="name">{{ name }}</option>
+        </select>
       </label>
 
       <label v-if="isSuperuser" class="fieldset">
@@ -101,8 +109,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ApiUsageLogDto, ApiUsageQuery, ApiUserDto } from '@/api';
-import { getApiKeys, getProvidersModels, getUsers, postUsage } from '@/api';
+import type { ApiProviderDto, ApiUsageLogDto, ApiUsageQuery, ApiUserDto } from '@/api';
+import { getApiKeys, getProviders, getUsers, postUsage } from '@/api';
 import { useApiError } from '@/composables/useApiError';
 import { useAlertStore } from '@/stores/alertStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -127,10 +135,11 @@ const customTo = ref(dateInputValue(now));
 const apiKeyName = ref('');
 const source = ref('');
 const model = ref('');
+const providerId = ref('');
 const userId = ref('');
 
 const apiKeys = ref<{ name: string }[]>([]);
-const providerModels = ref<string[]>([]);
+const providers = ref<ApiProviderDto[]>([]);
 const users = ref<ApiUserDto[]>([]);
 const rows = ref<ApiUsageLogDto[]>([]);
 const loading = ref(false);
@@ -164,7 +173,14 @@ const buckets = computed(() => (range.value ? bucketUsage(rows.value, range.valu
 
 const apiKeyNames = computed(() => [...new Set(apiKeys.value.map((key) => key.name).filter((name) => Boolean(name)))].sort());
 
-const modelNames = computed(() => [...new Set([...providerModels.value, ...rows.value.map((row) => row.model).filter((name): name is string => Boolean(name))])].sort());
+const modelNames = computed(() => [...new Set([...providers.value.map((provider) => provider.model_name ?? ''), ...rows.value.map((row) => row.model ?? '')].filter((name) => Boolean(name)))].sort());
+
+const providerOptions = computed(() =>
+  providers.value
+    .filter((provider): provider is ApiProviderDto & { id: string } => Boolean(provider.id))
+    .map((provider) => ({ id: provider.id, label: provider.model_name ? `${provider.name} — ${provider.model_name}` : (provider.name ?? provider.id) }))
+    .sort((left, right) => left.label.localeCompare(right.label)),
+);
 
 function userLabel(user: ApiUserDto): string {
   return user.display_name || user.username || user.email || '';
@@ -182,9 +198,9 @@ function ensureUserDefault() {
 }
 
 async function loadFilters() {
-  const [keysResult, modelsResult] = await Promise.all([getApiKeys({ query: { limit: 100, offset: 0 } }), getProvidersModels()]);
+  const [keysResult, providersResult] = await Promise.all([getApiKeys({ query: { limit: 100, offset: 0 } }), getProviders()]);
   apiKeys.value = (keysResult.data?.items ?? []) as { name: string }[];
-  providerModels.value = [...new Set((modelsResult.data ?? []).map((provider) => provider.model_name ?? '').filter((name) => Boolean(name)))];
+  providers.value = providersResult.data ?? [];
 
   if (!isSuperuser.value) {
     return;
@@ -213,6 +229,9 @@ async function load() {
   if (model.value) {
     body.model = model.value;
   }
+  if (providerId.value) {
+    body.provider_id = providerId.value;
+  }
   if (isSuperuser.value && userId.value) {
     body.user_id = userId.value;
   }
@@ -236,6 +255,7 @@ function clearFilters() {
   apiKeyName.value = '';
   source.value = '';
   model.value = '';
+  providerId.value = '';
   userId.value = authStore.user?.id ?? '';
   userInitialised = true;
   void load();

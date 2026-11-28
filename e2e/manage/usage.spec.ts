@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { boss, mockBackend, plain, seedSession, type MockApiKey, type MockUsageLog } from '../support/mock-backend';
+import { boss, mockBackend, plain, seedSession, type MockApiKey, type MockProvider, type MockUsageLog } from '../support/mock-backend';
 import { waitForShellStyles } from '../support/styles';
 
 const laptopKey: MockApiKey = {
@@ -21,15 +21,29 @@ function localNoon(daysAgo: number): string {
   return date.toISOString();
 }
 
+const deepseekProvider: MockProvider = {
+  id: '11111111-1111-4111-8111-111111111111',
+  name: 'deepseek',
+  model_name: 'deepseek-flash',
+  created_at: '2026-04-05T06:07:08Z',
+};
+
+const openaiProvider: MockProvider = {
+  id: '22222222-2222-4222-8222-222222222222',
+  name: 'openai',
+  model_name: 'gpt-5',
+  created_at: '2026-04-05T06:07:08Z',
+};
+
 const bossRows: MockUsageLog[] = [
-  { created_at: localNoon(1), prompt_tokens: 1000, completion_tokens: 200, cached_tokens: 600, api_key_name: 'laptop', source: 'AGENT_CLOUD', model: 'deepseek-flash', user_id: boss.id },
-  { created_at: localNoon(1), prompt_tokens: 500, completion_tokens: 100, api_key_name: 'phone', source: 'TUI', model: 'gpt-5', user_id: boss.id },
-  { created_at: localNoon(2), prompt_tokens: 300, completion_tokens: 50, cached_tokens: 150, api_key_name: 'laptop', source: 'TASK', model: 'deepseek-flash', user_id: boss.id },
+  { created_at: localNoon(1), prompt_tokens: 1000, completion_tokens: 200, cached_tokens: 600, api_key_name: 'laptop', source: 'AGENT_CLOUD', model: 'deepseek-flash', provider_id: deepseekProvider.id, user_id: boss.id },
+  { created_at: localNoon(1), prompt_tokens: 500, completion_tokens: 100, api_key_name: 'phone', source: 'TUI', model: 'gpt-5', provider_id: openaiProvider.id, user_id: boss.id },
+  { created_at: localNoon(2), prompt_tokens: 300, completion_tokens: 50, cached_tokens: 150, api_key_name: 'laptop', source: 'TASK', model: 'deepseek-flash', provider_id: deepseekProvider.id, user_id: boss.id },
 ];
 
 test('sums the tokens and requests of the selected range', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');
@@ -63,7 +77,7 @@ test('sums the tokens and requests of the selected range', async ({ page }) => {
 
 test('the API key filter narrows the totals', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');
@@ -83,7 +97,7 @@ test('the API key filter narrows the totals', async ({ page }) => {
 
 test('the source filter narrows the totals and clear resets it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');
@@ -102,16 +116,17 @@ test('the source filter narrows the totals and clear resets it', async ({ page }
   await expect(page.getByTestId('usage-total-tokens')).toHaveText('2,150');
 });
 
-test('the model filter narrows the totals and clear resets it', async ({ page }) => {
+test('the model filter is a closed list and narrows the totals', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');
   await waitForShellStyles(page);
 
-  await page.getByTestId('usage-model').fill('deepseek-flash');
-  await page.getByTestId('usage-model').dispatchEvent('change');
+  await expect(page.getByTestId('usage-model').locator('option')).toHaveText(['All models', 'deepseek-flash', 'gpt-5']);
+
+  await page.getByTestId('usage-model').selectOption('deepseek-flash');
 
   await expect(page.getByTestId('usage-total-tokens')).toHaveText('1,550');
   await expect(page.getByTestId('usage-requests')).toHaveText('2');
@@ -122,9 +137,33 @@ test('the model filter narrows the totals and clear resets it', async ({ page })
   await expect(page.getByTestId('usage-total-tokens')).toHaveText('2,150');
 });
 
+test('the provider filter narrows the totals by provider id', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const backend = await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
+  await seedSession(page);
+
+  await page.goto('/en/manage/usage');
+  await waitForShellStyles(page);
+
+  await expect(page.getByTestId('usage-provider').locator('option')).toHaveText(['All providers', 'deepseek — deepseek-flash', 'openai — gpt-5']);
+
+  await page.getByTestId('usage-provider').selectOption(deepseekProvider.id);
+
+  await expect(page.getByTestId('usage-total-tokens')).toHaveText('1,550');
+  await expect(page.getByTestId('usage-requests')).toHaveText('2');
+
+  const sent = backend.writes.filter((write) => write.path === '/usage').at(-1);
+  expect(sent?.body?.provider_id).toBe(deepseekProvider.id);
+
+  await page.getByTestId('usage-clear').click();
+
+  await expect(page.getByTestId('usage-provider')).toHaveValue('');
+  await expect(page.getByTestId('usage-total-tokens')).toHaveText('2,150');
+});
+
 test('the user filter is only offered to a superuser and defaults to the caller', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');
@@ -152,7 +191,7 @@ test('a plain account gets no user filter and sees only its own rows', async ({ 
 
 test('a custom range with the start after the end is refused rather than queried', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const backend = await mockBackend(page, { session: boss, apiKeys: [laptopKey], usage: bossRows });
+  const backend = await mockBackend(page, { session: boss, apiKeys: [laptopKey], providers: [deepseekProvider, openaiProvider], usage: bossRows });
   await seedSession(page);
 
   await page.goto('/en/manage/usage');

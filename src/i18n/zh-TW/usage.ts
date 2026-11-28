@@ -9,6 +9,8 @@ export const usage = {
   apiKeyAll: '全部',
   source: '來源',
   sourceAll: '全部來源',
+  provider: '提供者',
+  providerAll: '全部提供者',
   model: '模型',
   modelAll: '全部模型',
   user: '用戶',

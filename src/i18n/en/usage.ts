@@ -9,6 +9,8 @@ export const usage = {
   apiKeyAll: 'All',
   source: 'Source',
   sourceAll: 'All sources',
+  provider: 'Provider',
+  providerAll: 'All providers',
   model: 'Model',
   modelAll: 'All models',
   user: 'User',
