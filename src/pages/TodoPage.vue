@@ -128,7 +128,7 @@ const filters: { value: DoneFilter; labelKey: string }[] = [
 ];
 
 const todos = ref<ApiTodoDto[]>([]);
-const filter = ref<DoneFilter>('all');
+const filter = ref<DoneFilter>('open');
 const loading = ref(false);
 const saving = ref(false);
 const deleteTarget = ref<ApiTodoDto | null>(null);

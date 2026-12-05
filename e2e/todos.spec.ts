@@ -51,13 +51,25 @@ test('an empty list explains itself', async ({ page }) => {
   await expect(page.getByText('No todos yet.')).toBeVisible();
 });
 
-test('lists every todo with its notes and due date', async ({ page }) => {
-  await openTodos(page, [writeIssue, shipped]);
+test('the list opens on open todos and shows notes and due dates', async ({ page }) => {
+  const backend = await openTodos(page, [writeIssue, shipped]);
 
+  await expect(page.getByTestId('todo-filter-open')).toHaveClass(/tab-active/);
   await expect(page.getByTestId('todo-row-todo-1')).toContainText('Write the issue');
   await expect(page.getByTestId('todo-row-todo-1')).toContainText('Cover the API and the UI.');
   await expect(page.getByTestId('todo-due-todo-1')).toBeVisible();
-  await expect(page.getByTestId('todo-row-todo-2')).toContainText('Ship the release');
+  await expect(page.getByTestId('todo-row-todo-2')).toBeHidden();
+  expect(backend.requests).toContain('GET /todos?done=false');
+});
+
+test('the all filter brings the finished todos back', async ({ page }) => {
+  const backend = await openTodos(page, [writeIssue, shipped]);
+
+  await page.getByTestId('todo-filter-all').click();
+
+  await expect(page.getByTestId('todo-row-todo-1')).toBeVisible();
+  await expect(page.getByTestId('todo-row-todo-2')).toBeVisible();
+  expect(backend.requests).toContain('GET /todos');
 });
 
 test('creating a todo posts the fields and reloads the list', async ({ page }) => {
@@ -82,12 +94,12 @@ test('a todo without a title is refused before it is sent', async ({ page }) => 
   expect(backend.writes.filter((write) => write.method !== 'GET' && write.path.startsWith('/todos'))).toEqual([]);
 });
 
-test('ticking a todo sends done and keeps the row', async ({ page }) => {
+test('ticking a todo sends done and drops it from the open list', async ({ page }) => {
   const backend = await openTodos(page, [writeIssue]);
 
   await page.getByTestId('todo-row-todo-1').getByRole('checkbox').check();
 
-  await expect(page.getByTestId('todo-row-todo-1').getByRole('checkbox')).toBeChecked();
+  await expect(page.getByTestId('todo-row-todo-1')).toBeHidden();
   expect(backend.writes).toContainEqual({ method: 'PUT', path: '/todos/todo-1', body: { done: true } });
 });
 
