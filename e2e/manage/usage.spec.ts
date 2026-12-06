@@ -103,7 +103,7 @@ test('the source filter narrows the totals and clear resets it', async ({ page }
   await page.goto('/en/manage/usage');
   await waitForShellStyles(page);
 
-  await expect(page.getByTestId('usage-source').locator('option')).toHaveText(['All sources', 'AGENT_CLOUD', 'TUI', 'TASK', 'DESKTOP']);
+  await expect(page.getByTestId('usage-source').locator('option')).toHaveText(['All sources', 'AGENT_CLOUD', 'TUI', 'WEB_EXTENSION', 'TASK', 'DESKTOP']);
 
   await page.getByTestId('usage-source').selectOption('TUI');
 
