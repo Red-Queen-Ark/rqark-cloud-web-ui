@@ -174,6 +174,7 @@ import type { WorkspaceEntry } from '@/config/workspace';
 import { completeWorkspace } from '@/api-client/workspace';
 import { mentionQuery, type MentionQuery } from '@/components/Chat/fileMention';
 import { IMAGE_MAX_BYTES, IMAGE_MAX_PER_MESSAGE, IMAGE_TYPES, clipboardImages, dataUriBytes, droppedImages, shrinkImage } from '@/components/Chat/imageAttachment';
+import { useSkillList } from '@/composables/useSkillList';
 import { useSopList } from '@/composables/useSopList';
 import { useSpeechAvailability } from '@/composables/useSpeechAvailability';
 import { canRecord, useRecorder } from '@/composables/useRecorder';
@@ -250,7 +251,9 @@ const selectedProvider = ref('');
 const agentChosen = ref(false);
 
 const { sops, load: loadSops } = useSopList();
+const { skills, load: loadSkills } = useSkillList();
 watch(sops, () => refreshSlash());
+watch(skills, () => refreshSlash());
 
 // The streaming path lets the server frame the utterance with its own VAD and hands
 // back a transcript per utterance while the mic stays open. Browsers that cannot run an
@@ -465,7 +468,7 @@ function refreshSlash() {
     return;
   }
 
-  const entries = buildSlashEntries(query, sops.value, (key) => t(key));
+  const entries = buildSlashEntries(query, sops.value, (key) => t(key), skills.value);
   slashEntries.value = entries;
   // The highlight stays where it is while the list still has that row, so a
   // character that narrows the list does not also move the choice.
@@ -958,6 +961,7 @@ onMounted(() => {
   // Read once, in the background: a deployment without the data cloud answers
   // nothing and the panel keeps offering only the built-in commands.
   void loadSops();
+  void loadSkills();
 });
 
 defineExpose({ inputRef, clear, setText, getText });

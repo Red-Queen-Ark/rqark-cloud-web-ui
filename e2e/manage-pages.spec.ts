@@ -9,6 +9,7 @@ const pages: { link: string; path: string; title: string }[] = [
   { link: 'manage-sidebar-sessions-link', path: '/en/manage/sessions', title: 'Sessions' },
   { link: 'manage-sidebar-memory-link', path: '/en/manage/memory', title: 'Memory' },
   { link: 'manage-sidebar-agentState-link', path: '/en/manage/agent-state', title: 'Agent State' },
+  { link: 'manage-sidebar-skills-link', path: '/en/manage/skills', title: 'Skills' },
   { link: 'manage-sidebar-sops-link', path: '/en/manage/sops', title: 'SOPs' },
   { link: 'manage-sidebar-apiKeys-link', path: '/en/manage/api-keys', title: 'API keys' },
   { link: 'manage-sidebar-usage-link', path: '/en/manage/usage', title: 'Usage' },

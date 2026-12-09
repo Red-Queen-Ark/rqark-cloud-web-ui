@@ -1,6 +1,6 @@
 import type { ApiSopDto } from '@/api';
 import { describe, expect, it } from 'vitest';
-import { SLASH_COMMANDS, slashEntries } from './slashCommands';
+import { SLASH_COMMANDS, slashEntries, slashSource } from './slashCommands';
 
 const translate = (key: string) => key;
 
@@ -45,5 +45,37 @@ describe('slashEntries', () => {
 
   it('matches case-sensitively', () => {
     expect(slashEntries('/S', sops, translate)).toEqual([]);
+  });
+
+  it('lists skills between the built-in commands and the SOPs', () => {
+    const entries = slashEntries('/', sops, translate, [{ name: 'pdf-forms', description: 'fill and flatten AcroForm PDFs', dir: '/s/pdf-forms' }]);
+
+    expect(entries.map((entry) => entry.name)).toEqual([...SLASH_COMMANDS.map((command) => command.name), '/pdf-forms', '/trip-itinerary', '/weekly-review']);
+    expect(entries.find((entry) => entry.name === '/pdf-forms')).toEqual({ name: '/pdf-forms', label: 'fill and flatten AcroForm PDFs', kind: 'skill' });
+  });
+
+  it('lets a skill win a name clash with a SOP', () => {
+    const entries = slashEntries('/trip', [{ slug: 'trip', title: 'SOP trip' }], translate, [{ name: 'trip', description: 'Skill trip', dir: '/s/trip' }]);
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0].kind).toBe('skill');
+    expect(entries[0].label).toBe('Skill trip');
+  });
+
+  it('lets a built-in win a name clash with a skill', () => {
+    const entries = slashEntries('/stop', [], translate, [{ name: 'stop', description: 'Skill stop', dir: '/s/stop' }]);
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0].kind).toBe('builtin');
+  });
+
+  it('drops a skill without a name', () => {
+    expect(slashEntries('/', [], translate, [{ name: '', description: 'x', dir: '/s' }])).toHaveLength(SLASH_COMMANDS.length);
+  });
+
+  it('shows the source column only for a loaded entry', () => {
+    expect(slashSource({ name: '/clear', label: 'Clear', kind: 'builtin' })).toBe('');
+    expect(slashSource({ name: '/trip', label: 'Trip', kind: 'sop' })).toBe('sop');
+    expect(slashSource({ name: '/pdf-forms', label: 'PDF', kind: 'skill' })).toBe('skill');
   });
 });

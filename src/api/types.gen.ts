@@ -418,6 +418,20 @@ export type ApiSetProviderPriorityRequest = {
     priority?: number;
 };
 
+export type ApiSkillDto = {
+    created_at?: string;
+    description?: string;
+    name?: string;
+    size_bytes?: number;
+    updated_at?: string;
+    version?: string;
+};
+
+export type ApiSkillList = {
+    can_manage?: boolean;
+    items?: Array<ApiSkillDto>;
+};
+
 export type ApiSopDto = {
     content?: string;
     created_at?: string;
@@ -3084,6 +3098,165 @@ export type GetSessionsByUuidMessagesResponses = {
 };
 
 export type GetSessionsByUuidMessagesResponse = GetSessionsByUuidMessagesResponses[keyof GetSessionsByUuidMessagesResponses];
+
+export type GetSkillsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/skills';
+};
+
+export type GetSkillsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type GetSkillsError = GetSkillsErrors[keyof GetSkillsErrors];
+
+export type GetSkillsResponses = {
+    /**
+     * OK
+     */
+    200: ApiSkillList;
+};
+
+export type GetSkillsResponse = GetSkillsResponses[keyof GetSkillsResponses];
+
+export type PostSkillsData = {
+    body: {
+        /**
+         * the skill archive, a zip with a SKILL.md in it
+         */
+        file: Blob | File;
+    };
+    path?: never;
+    query?: never;
+    url: '/skills';
+};
+
+export type PostSkillsErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: UtilsErrorResponse;
+    /**
+     * Request Entity Too Large
+     */
+    413: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type PostSkillsError = PostSkillsErrors[keyof PostSkillsErrors];
+
+export type PostSkillsResponses = {
+    /**
+     * Created
+     */
+    201: ApiSkillDto;
+};
+
+export type PostSkillsResponse = PostSkillsResponses[keyof PostSkillsResponses];
+
+export type DeleteSkillsByNameData = {
+    body?: never;
+    path: {
+        /**
+         * skill name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/skills/{name}';
+};
+
+export type DeleteSkillsByNameErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: UtilsErrorResponse;
+    /**
+     * Not Found
+     */
+    404: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type DeleteSkillsByNameError = DeleteSkillsByNameErrors[keyof DeleteSkillsByNameErrors];
+
+export type DeleteSkillsByNameResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
+
+export type GetSkillsByNameDownloadData = {
+    body?: never;
+    path: {
+        /**
+         * skill name
+         */
+        name: string;
+    };
+    query?: never;
+    url: '/skills/{name}/download';
+};
+
+export type GetSkillsByNameDownloadErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Not Found
+     */
+    404: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type GetSkillsByNameDownloadError = GetSkillsByNameDownloadErrors[keyof GetSkillsByNameDownloadErrors];
+
+export type GetSkillsByNameDownloadResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetSopsData = {
     body?: never;
