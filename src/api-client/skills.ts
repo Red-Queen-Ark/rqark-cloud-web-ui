@@ -16,7 +16,6 @@ export class SkillApiError extends Error {
   }
 }
 
-/** One skill installed in the caller's volume, as the agent cloud reports it. */
 export interface InstalledSkill {
   name: string;
   description: string;
@@ -49,13 +48,11 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   return response;
 }
 
-/** The skills in the caller's volume. The browser cannot read the volume, so this is the only way to see them. */
 export async function listInstalledSkills(): Promise<InstalledSkill[]> {
   const response = await request('/workspace/skills');
   return ((await response.json()) as { skills: InstalledSkill[] }).skills ?? [];
 }
 
-/** Ask the agent cloud to download a marketplace skill and unpack it into the volume. */
 export async function installSkill(name: string): Promise<InstalledSkill> {
   const response = await request('/workspace/skills/install', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
   return (await response.json()) as InstalledSkill;
@@ -93,7 +90,6 @@ async function xhrError(xhr: XMLHttpRequest): Promise<SkillApiError> {
   }
 }
 
-/** Upload one skill archive to the marketplace. Admin only; the server answers 403 for anyone else. */
 export async function uploadSkillArchive(file: File, onProgress?: (progress: SkillUploadProgress) => void): Promise<void> {
   let xhr = await xhrUpload(file, onProgress);
   if (xhr.status === 401 && (await refreshSession())) {

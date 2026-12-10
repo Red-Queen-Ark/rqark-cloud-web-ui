@@ -176,7 +176,6 @@ export interface MockProject {
   updated_at?: string;
 }
 
-/** One marketplace skill: what the upload read out of the archive's SKILL.md. */
 export interface MockSkill {
   name: string;
   description: string;
@@ -260,7 +259,6 @@ export interface MockBackend {
   agentDefaults: Record<string, string>;
   /** Every sop the account holds. */
   sops: MockSop[];
-  /** Every skill in the marketplace. */
   skills: MockSkill[];
   /** Every memory row the account holds, across all its agents. */
   memories: MockMemory[];
@@ -301,7 +299,6 @@ export interface MockBackendOptions {
   agentDefaults?: Record<string, string>;
   /** Replaces the seeded sop list. */
   sops?: MockSop[];
-  /** Replaces the seeded marketplace skills. */
   skills?: MockSkill[];
   /** Replaces the seeded memory log. */
   memories?: MockMemory[];
