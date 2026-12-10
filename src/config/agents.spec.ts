@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SUB_AGENT_TOOL_NAME, agentHasSubAgent } from './agents';
+import { AGENT_PROMPTS, AGENT_TOOLS, SUB_AGENT_TOOL_NAME, agentHasSubAgent } from './agents';
 
 describe('agent subagent detection', () => {
   it('is true only when the tools carry the subagent tool', () => {
@@ -13,5 +13,18 @@ describe('agent subagent detection', () => {
     // `SubAgentPrompt` only tells the model how to behave as a subagent; it is
     // `SubAgent` that lets an agent spawn one, and only that is the marker.
     expect(agentHasSubAgent([{ name: 'SubAgentPrompt' }])).toBe(false);
+  });
+});
+
+describe('agent skill catalogue', () => {
+  it('offers the skill tool and the skills prompt', () => {
+    expect(AGENT_TOOLS.map((spec) => spec.name)).toContain('Skill');
+    expect(AGENT_PROMPTS.map((spec) => spec.name)).toContain('SkillsPrompt');
+  });
+
+  it('places the skills prompt where its priority puts it', () => {
+    const names = AGENT_PROMPTS.map((spec) => spec.name);
+    expect(names.indexOf('SkillsPrompt')).toBeGreaterThan(names.indexOf('AgentsMdPrompt'));
+    expect(names.indexOf('SkillsPrompt')).toBeLessThan(names.indexOf('DateTimePrompt'));
   });
 });

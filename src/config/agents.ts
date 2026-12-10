@@ -81,6 +81,7 @@ export const AGENT_TOOLS: AgentComponentSpec[] = [
   { name: 'WebFetch', params: [] },
   { name: 'Exec', params: [] },
   { name: 'PlanUpdate', params: [] },
+  { name: 'Skill', params: [] },
   { name: 'MemorySave', params: [] },
   { name: 'MemorySearch', params: [] },
   { name: 'Task', params: [] },
@@ -114,6 +115,7 @@ export const AGENT_PROMPTS: AgentComponentSpec[] = [
   { name: 'PlatformPrompt', params: [] },
   { name: 'WorkspacePrompt', params: [] },
   { name: 'AgentsMdPrompt', params: [] },
+  { name: 'SkillsPrompt', params: [] },
   { name: 'DateTimePrompt', params: [{ key: 'timezone_name', default: 'Asia/Hong_Kong' }] },
   { name: 'GitProjectPrompt', params: [] },
 ];
