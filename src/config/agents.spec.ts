@@ -22,7 +22,10 @@ describe('agent skill catalogue', () => {
     expect(AGENT_PROMPTS.map((spec) => spec.name)).toContain('SkillsPrompt');
   });
 
-  it('places the skills prompt where its priority puts it', () => {
+  it('places the skills prompt between the workspace prompts and the clock', () => {
+    // rqark-app gives `SkillsPrompt` priority 55: after `AgentsMdPrompt` (50)
+    // and before `DateTimePrompt` (60), so the list sits with the rest of the
+    // workspace context rather than beside the character.
     const names = AGENT_PROMPTS.map((spec) => spec.name);
     expect(names.indexOf('SkillsPrompt')).toBeGreaterThan(names.indexOf('AgentsMdPrompt'));
     expect(names.indexOf('SkillsPrompt')).toBeLessThan(names.indexOf('DateTimePrompt'));
