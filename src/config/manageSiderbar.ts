@@ -1,4 +1,5 @@
 import AgentIcon from '@/components/svg/AgentIcon.vue';
+import BoltIcon from '@/components/svg/BoltIcon.vue';
 import CogIcon from '@/components/svg/CogIcon.vue';
 import GroupIcon from '@/components/svg/GroupIcon.vue';
 import GridIcon from '@/components/svg/GridIcon.vue';
@@ -43,6 +44,13 @@ export const manageSiderItems: SiderItem[] = [
     i18nKey: 'agentDefaults.title',
     subtitleKey: 'agentDefaults.subtitle',
     icon: StarIcon,
+    group: 'agents',
+  },
+  {
+    pageId: 'skills',
+    i18nKey: 'skills.title',
+    subtitleKey: 'skills.subtitle',
+    icon: BoltIcon,
     group: 'agents',
   },
   {

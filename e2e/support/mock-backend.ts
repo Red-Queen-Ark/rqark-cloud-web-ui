@@ -176,6 +176,15 @@ export interface MockProject {
   updated_at?: string;
 }
 
+export interface MockSkill {
+  name: string;
+  description: string;
+  version?: string;
+  size_bytes?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface MockSop {
   slug: string;
   title: string;
@@ -250,6 +259,7 @@ export interface MockBackend {
   agentDefaults: Record<string, string>;
   /** Every sop the account holds. */
   sops: MockSop[];
+  skills: MockSkill[];
   /** Every memory row the account holds, across all its agents. */
   memories: MockMemory[];
   /** Every agent's state board, at most one per agent. */
@@ -289,6 +299,7 @@ export interface MockBackendOptions {
   agentDefaults?: Record<string, string>;
   /** Replaces the seeded sop list. */
   sops?: MockSop[];
+  skills?: MockSkill[];
   /** Replaces the seeded memory log. */
   memories?: MockMemory[];
   /** Replaces the seeded state boards. */
@@ -403,6 +414,7 @@ export async function mockBackend(page_: Page, options: MockBackendOptions = {})
     userConfig: options.userConfig ?? {},
     agentDefaults: normalizeAgentDefaults(options.agentDefaults),
     sops: copyRows(options.sops),
+    skills: copyRows(options.skills),
     memories: copyRows(options.memories),
     states: options.states ?? [],
     usage: options.usage ?? [],
@@ -479,6 +491,17 @@ export async function mockBackend(page_: Page, options: MockBackendOptions = {})
           state.userConfig = Object.fromEntries(Object.entries(state.userConfig).filter(([key]) => key !== configKey));
           return route.fulfill({ status: 204, body: '' });
         }
+      }
+
+      if (path === '/skills' && method === 'GET') {
+        return json(route, 200, { items: [...state.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), can_manage: session.is_superuser === true });
+      }
+
+      const skillMatch = /^\/skills\/([^/]+)$/.exec(path);
+      if (skillMatch && method === 'DELETE') {
+        const name = decodeURIComponent(skillMatch[1]);
+        state.skills = state.skills.filter((row) => row.name !== name);
+        return route.fulfill({ status: 204, body: '' });
       }
 
       if (path === '/projects' && method === 'GET') {

@@ -26,6 +26,7 @@ import ManageSessionDetailPage from '@/pages/manage/SessionDetailPage.vue';
 import ManageMemoryPage from '@/pages/manage/MemoryPage.vue';
 import ManageMemoryDetailPage from '@/pages/manage/MemoryDetailPage.vue';
 import ManageAgentStatePage from '@/pages/manage/AgentStatePage.vue';
+import ManageSkillPage from '@/pages/manage/SkillsPage.vue';
 import ManageSopPage from '@/pages/manage/SopPage.vue';
 import ManageApiKeysPage from '@/pages/manage/ApiKeysPage.vue';
 import ManageUsagePage from '@/pages/manage/UsagePage.vue';
@@ -115,6 +116,7 @@ const routes = [
           { path: 'memory', component: ManageMemoryPage, name: 'memory' },
           { path: 'memory/:uuid', component: ManageMemoryDetailPage, name: 'memoryDetail' },
           { path: 'agent-state', component: ManageAgentStatePage, name: 'agentState' },
+          { path: 'skills', component: ManageSkillPage, name: 'skills' },
           { path: 'sops', component: ManageSopPage, name: 'sops' },
           { path: 'api-keys', component: ManageApiKeysPage, name: 'apiKeys' },
           { path: 'usage', component: ManageUsagePage, name: 'usage' },

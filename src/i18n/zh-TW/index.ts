@@ -26,6 +26,7 @@ import { manage } from './manage';
 import { agentDefaults } from './agentDefaults';
 import { memory } from './memory';
 import { agentState } from './state';
+import { skills } from './skills';
 import { sops } from './sops';
 import { usage } from './usage';
 
@@ -58,6 +59,7 @@ export const basis = {
   agentDefaults,
   memory,
   agentState,
+  skills,
   sops,
   usage,
 };
