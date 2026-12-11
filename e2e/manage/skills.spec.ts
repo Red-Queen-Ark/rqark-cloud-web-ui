@@ -39,16 +39,34 @@ test('installing a skill asks the agent cloud and marks the card', async ({ page
 
   await page.getByTestId('skill-install-pdf-forms').click();
 
-  await expect(page.getByTestId('skill-row-pdf-forms').getByTestId('skill-installed')).toBeVisible();
+  await expect(page.getByTestId('skill-row-pdf-forms').getByTestId('skill-installed-pdf-forms')).toBeVisible();
   await expect(page.getByTestId('skill-install-pdf-forms')).toHaveCount(0);
 });
 
 test('a skill already in the sandbox opens as installed', async ({ page }) => {
   const backend = await openSkills(page, skills, boss, [{ name: 'pdf-forms', description: 'pdf', dir: '/workspace/.rqark/skills/pdf-forms' }]);
 
-  await expect(page.getByTestId('skill-row-pdf-forms').getByTestId('skill-installed')).toBeVisible();
+  await expect(page.getByTestId('skill-row-pdf-forms').getByTestId('skill-installed-pdf-forms')).toBeVisible();
   await expect(page.getByTestId('skill-install-weekly-report')).toBeVisible();
   expect(backend.requests).toContain('GET /skills');
+});
+
+test('uninstalling a skill asks the agent cloud and offers install again', async ({ page }) => {
+  await openSkills(page, skills, boss, [{ name: 'pdf-forms', description: 'pdf', dir: '/workspace/.rqark/skills/pdf-forms' }]);
+  let removed = '';
+  await page.route(
+    (url) => url.pathname === '/agent-api/workspace/skills/pdf-forms',
+    (route) => {
+      removed = route.request().method();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ name: 'pdf-forms', path: '.rqark/skills/pdf-forms', deleted: true }) });
+    },
+  );
+
+  await page.getByTestId('skill-uninstall-pdf-forms').click();
+
+  await expect(page.getByTestId('skill-install-pdf-forms')).toBeVisible();
+  await expect(page.getByTestId('skill-installed-pdf-forms')).toHaveCount(0);
+  expect(removed).toBe('DELETE');
 });
 
 test('deleting a skill removes its card', async ({ page }) => {

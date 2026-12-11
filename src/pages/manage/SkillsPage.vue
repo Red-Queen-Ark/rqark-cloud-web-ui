@@ -55,13 +55,20 @@
               </RowActionsMenu>
             </div>
 
-            <p class="text-base-content/70 line-clamp-2 min-h-10 text-sm">{{ skill.description || '—' }}</p>
+            <p class="text-base-content/70 scrollbar-thin max-h-24 min-h-10 overflow-y-auto text-sm whitespace-pre-wrap break-words">{{ skill.description || '—' }}</p>
 
-            <div class="mt-auto flex items-center justify-end">
-              <span v-if="installed.has(skill.name ?? '')" data-testid="skill-installed" class="badge badge-success badge-sm gap-1">
-                <CheckIcon class="h-3 w-3" />
-                {{ t('skills.installed') }}
-              </span>
+            <div class="mt-auto flex items-center justify-end gap-2">
+              <template v-if="installed.has(skill.name ?? '')">
+                <span :data-testid="`skill-installed-${skill.name}`" class="badge badge-success badge-sm gap-1">
+                  <CheckIcon class="h-3 w-3" />
+                  {{ t('skills.installed') }}
+                </span>
+                <button :data-testid="`skill-uninstall-${skill.name}`" class="btn btn-ghost btn-sm" :disabled="busy === skill.name" @click="uninstall(skill)">
+                  <span v-if="busy === skill.name" class="loading loading-spinner loading-xs"></span>
+                  <TrashIcon v-else class="h-4 w-4" />
+                  {{ t('skills.uninstall') }}
+                </button>
+              </template>
               <button v-else :data-testid="`skill-install-${skill.name}`" class="btn btn-primary btn-sm" :disabled="busy === skill.name" @click="install(skill)">
                 <span v-if="busy === skill.name" class="loading loading-spinner loading-xs"></span>
                 <DownloadIcon v-else class="h-4 w-4" />
@@ -90,7 +97,7 @@
 <script setup lang="ts">
 import type { ApiSkillDto } from '@/api';
 import { deleteSkillsByName, getSkills } from '@/api';
-import { installSkill, listInstalledSkills, uploadSkillArchive } from '@/api-client/skills';
+import { installSkill, listInstalledSkills, removeInstalledSkill, uploadSkillArchive } from '@/api-client/skills';
 import DataListPanel from '@/components/DataListPanel.vue';
 import DataToolbar from '@/components/DataToolbar.vue';
 import FormModal from '@/components/FormModal.vue';
@@ -99,6 +106,7 @@ import BoltIcon from '@/components/svg/BoltIcon.vue';
 import CheckIcon from '@/components/svg/CheckIcon.vue';
 import DownloadIcon from '@/components/svg/DownloadIcon.vue';
 import RefreshIcon from '@/components/svg/RefreshIcon.vue';
+import TrashIcon from '@/components/svg/TrashIcon.vue';
 import UploadIcon from '@/components/svg/UploadIcon.vue';
 import { useApiError } from '@/composables/useApiError';
 import { formatSize } from '@/config/workspace';
@@ -150,6 +158,25 @@ async function install(skill: ApiSkillDto) {
     alertStore.addItem({ level: 'success', message: t('skills.installedMessage', { name }) });
   } catch (error) {
     alertStore.addItem({ level: 'error', message: apiError(error, 'skills.installError') });
+  } finally {
+    busy.value = '';
+  }
+}
+
+async function uninstall(skill: ApiSkillDto) {
+  const name = skill.name ?? '';
+  if (!name) {
+    return;
+  }
+  busy.value = name;
+  try {
+    await removeInstalledSkill(name);
+    const next = new Set(installed.value);
+    next.delete(name);
+    installed.value = next;
+    alertStore.addItem({ level: 'success', message: t('skills.uninstalledMessage', { name }) });
+  } catch (error) {
+    alertStore.addItem({ level: 'error', message: apiError(error, 'skills.uninstallError') });
   } finally {
     busy.value = '';
   }
