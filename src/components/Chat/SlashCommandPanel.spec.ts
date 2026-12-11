@@ -55,4 +55,18 @@ describe('SlashCommandPanel', () => {
   it('renders nothing without entries', () => {
     expect(mountPanel({ entries: [] }).find('[data-testid="slash-panel"]').exists()).toBe(false);
   });
+
+  it('shows the source column for a loaded row and leaves it blank for a built-in', () => {
+    const wrapper = mountPanel({
+      entries: [
+        { name: '/clear', label: 'Clear the current conversation', kind: 'builtin' },
+        { name: '/pdf-forms', label: 'fill and flatten AcroForm PDFs', kind: 'skill' },
+        { name: '/trip-itinerary', label: 'Trip itinerary', kind: 'sop' },
+      ],
+    });
+
+    expect(wrapper.find('[data-testid="slash-source-clear"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="slash-source-pdf-forms"]').text()).toBe('skill');
+    expect(wrapper.get('[data-testid="slash-source-trip-itinerary"]').text()).toBe('sop');
+  });
 });
