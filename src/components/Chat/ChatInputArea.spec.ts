@@ -1,8 +1,10 @@
 import * as api from '@/api';
 import * as asr from '@/api-client/asr';
+import * as skillsApi from '@/api-client/skills';
 import * as workspace from '@/api-client/workspace';
 import { i18n } from '@/i18n';
 import type { ChatStatus } from '@/config/chatStatus';
+import { resetSkillList } from '@/composables/useSkillList';
 import { resetSopList } from '@/composables/useSopList';
 import { resetSpeechAvailability } from '@/composables/useSpeechAvailability';
 import { resetVoiceStream } from '@/composables/useVoiceStream';
@@ -21,6 +23,11 @@ vi.mock('@/api', () => ({
 vi.mock('@/api-client/asr', async () => {
   const actual = await vi.importActual<typeof import('@/api-client/asr')>('@/api-client/asr');
   return { ...actual, transcribeAudio: vi.fn() };
+});
+
+vi.mock('@/api-client/skills', async () => {
+  const actual = await vi.importActual<typeof import('@/api-client/skills')>('@/api-client/skills');
+  return { ...actual, listInstalledSkills: vi.fn() };
 });
 
 vi.mock('@/api-client/workspace', async () => {
@@ -50,11 +57,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
   resetSopList();
+  resetSkillList();
   resetSpeechAvailability();
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200 }));
   setActivePinia(createPinia());
   (api.getSops as Mock).mockResolvedValue({ data: { items: [{ slug: 'trip-itinerary', title: 'Trip itinerary' }] } });
   (workspace.completeWorkspace as Mock).mockResolvedValue([]);
+  (skillsApi.listInstalledSkills as Mock).mockResolvedValue([]);
 });
 
 function mountArea(
@@ -475,6 +484,16 @@ describe('ChatInputArea slash panel', () => {
     expect(wrapper.find('[data-testid="slash-option-compact"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="slash-option-stop"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="slash-option-trip-itinerary"]').exists()).toBe(true);
+  });
+
+  it('lists an installed skill with its source beside the sops', async () => {
+    (skillsApi.listInstalledSkills as Mock).mockResolvedValue([{ name: 'pdf-forms', description: 'fill and flatten AcroForm PDFs', dir: '/workspace/.rqark/skills/pdf-forms' }]);
+    const wrapper = mountArea();
+    await openWithSlash(wrapper);
+
+    expect(wrapper.get('[data-testid="slash-option-pdf-forms"]').text()).toContain('/pdf-forms');
+    expect(wrapper.get('[data-testid="slash-source-pdf-forms"]').text()).toBe('skill');
+    expect(wrapper.get('[data-testid="slash-source-trip-itinerary"]').text()).toBe('sop');
   });
 
   it('narrows the list as more is typed', async () => {

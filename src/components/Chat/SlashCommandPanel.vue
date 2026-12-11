@@ -2,7 +2,7 @@
   <div v-if="entries.length > 0" data-testid="slash-panel" class="bg-base-200 border-base-300 rounded-box absolute inset-x-3 bottom-full z-20 mb-1 max-h-56 overflow-y-auto border shadow-lg scrollbar-thin" role="listbox" :aria-label="label">
     <button
       v-for="(entry, index) in entries"
-      :key="entry.name"
+      :key="`${entry.kind}:${entry.name}`"
       type="button"
       role="option"
       :data-testid="`slash-option-${entry.name.slice(1)}`"
@@ -13,14 +13,15 @@
       @mouseenter="emit('hover', index)"
       @click="emit('select', index)"
     >
-      <span class="font-mono text-xs" :class="entry.kind === 'sop' ? 'text-secondary' : 'text-primary'">{{ entry.name }}</span>
+      <span class="font-mono text-xs" :class="entry.kind === 'builtin' ? 'text-primary' : entry.kind === 'skill' ? 'text-accent' : 'text-secondary'">{{ entry.name }}</span>
       <span class="text-base-content/60 truncate text-xs">{{ entry.label }}</span>
+      <span v-if="slashSource(entry)" class="text-base-content/40 ml-auto text-xs uppercase" :data-testid="`slash-source-${entry.name.slice(1)}`">{{ slashSource(entry) }}</span>
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { SlashEntry } from '@/config/slashCommands';
+import { slashSource, type SlashEntry } from '@/config/slashCommands';
 
 defineProps<{
   entries: SlashEntry[];
