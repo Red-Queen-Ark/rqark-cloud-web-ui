@@ -13,8 +13,8 @@
       @mouseenter="emit('hover', index)"
       @click="emit('select', index)"
     >
-      <span class="font-mono text-xs" :class="entry.kind === 'builtin' ? 'text-primary' : entry.kind === 'skill' ? 'text-accent' : 'text-secondary'">{{ entry.name }}</span>
-      <span class="text-base-content/60 truncate text-xs">{{ entry.label }}</span>
+      <span class="max-w-[40%] shrink-0 truncate font-mono text-xs whitespace-nowrap" :class="entry.kind === 'builtin' ? 'text-primary' : entry.kind === 'skill' ? 'text-accent' : 'text-secondary'">{{ entry.name }}</span>
+      <span class="text-base-content/60 min-w-0 flex-1 truncate text-xs">{{ entry.label }}</span>
       <span v-if="slashSource(entry)" class="text-base-content/40 ml-auto text-xs uppercase" :data-testid="`slash-source-${entry.name.slice(1)}`">{{ slashSource(entry) }}</span>
     </button>
   </div>
