@@ -200,6 +200,8 @@ const props = defineProps<{
   agents: string[];
   /** The agent this chat was last sent to, when it is still on offer. */
   initialAgent?: string;
+  /** The provider this chat was last sent to with, when it is still on offer. */
+  initialProvider?: string;
   /** The agent stored as the default for this app's session source, when one resolves. */
   defaultAgent?: string;
   providers: ApiProviderSummaryDto[];
@@ -249,6 +251,8 @@ const selectedProject = ref('');
 const selectedProvider = ref('');
 /** Set once the user picks an agent by hand; see the agents watcher below. */
 const agentChosen = ref(false);
+/** Set once the user picks a provider by hand; see the providers watcher below. */
+const providerChosen = ref(false);
 
 const { sops, load: loadSops } = useSopList();
 const { skills, load: loadSkills } = useSkillList();
@@ -361,6 +365,7 @@ function pickAgent(agent: string) {
 
 function pickProvider(name: string) {
   closeDropdown();
+  providerChosen.value = true;
   selectedProvider.value = name;
 }
 
@@ -421,12 +426,17 @@ watch(
 watch(selectedProject, () => closeMention());
 
 watch(
-  () => props.providers,
-  (providers) => {
+  () => [props.providers, props.initialProvider] as const,
+  ([providers, initialProvider]) => {
     const names = providers.map((p) => providerDisplayName(p));
-    if (!names.includes(selectedProvider.value)) {
-      selectedProvider.value = names[0] ?? '';
+    // A hand-made choice outranks the stored one, the same way an agent choice
+    // does: the stored provider arrives on a separate request and can land after
+    // the user has already picked one.
+    if (providerChosen.value && names.includes(selectedProvider.value)) {
+      return;
     }
+    const preferred = firstOnOffer(names, initialProvider) ?? names[0];
+    selectedProvider.value = preferred ?? '';
   },
   { immediate: true },
 );

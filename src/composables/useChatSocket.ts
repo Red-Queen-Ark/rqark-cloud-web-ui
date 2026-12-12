@@ -47,6 +47,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   const defaultAgent = ref('');
   const sessionAgentId = ref('');
   const sessionAgentName = computed(() => agentNameById(agents.value, sessionAgentId.value || undefined));
+  const sessionProviderName = ref('');
   const providers = ref<ApiProviderSummaryDto[]>([]);
   const ws = shallowRef<WebSocket>();
   const status = ref<ChatStatus>('idle');
@@ -182,6 +183,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
       replace([]);
       planItems.value = [];
       sessionAgentId.value = '';
+      sessionProviderName.value = '';
       return;
     }
     // Two endpoints by design: the messages endpoint answers with nothing else,
@@ -193,6 +195,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     }
     planItems.value = planItemsFrom(sessionResult.data?.plan_items);
     sessionAgentId.value = sessionResult.data?.agent_id ?? '';
+    sessionProviderName.value = sessionResult.data?.provider_name ?? '';
   }
 
   function replace(messages: ChatHistoryEntry[]) {
@@ -546,6 +549,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     agentNames,
     defaultAgent,
     sessionAgentName,
+    sessionProviderName,
     providers,
     status,
     loading,

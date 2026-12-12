@@ -70,6 +70,7 @@ function mountArea(
   overrides: {
     agents?: string[];
     initialAgent?: string;
+    initialProvider?: string;
     defaultAgent?: string;
     providers?: { name?: string; model_name?: string }[];
     projects?: { id?: string; project_name?: string; project_path?: string }[];
@@ -84,6 +85,7 @@ function mountArea(
     props: {
       agents: overrides.agents ?? ['researcher'],
       initialAgent: overrides.initialAgent,
+      initialProvider: overrides.initialProvider,
       defaultAgent: overrides.defaultAgent,
       providers: overrides.providers ?? [{ name: 'openai', model_name: 'gpt-5' }],
       projects: overrides.projects ?? [],
@@ -365,6 +367,28 @@ describe('ChatInputArea', () => {
   function agentValue(wrapper: ReturnType<typeof mountArea>) {
     return wrapper.get('[data-testid="chat-agent-select"]').attributes('data-value');
   }
+
+  function providerValue(wrapper: ReturnType<typeof mountArea>) {
+    return wrapper.get('[data-testid="chat-provider-select"]').attributes('data-value');
+  }
+
+  it("starts on the chat's own provider rather than the first in the list", async () => {
+    const wrapper = mountArea({
+      providers: [
+        { name: 'openai', model_name: 'gpt-5' },
+        { name: 'anthropic', model_name: 'claude' },
+      ],
+      initialProvider: 'anthropic',
+    });
+
+    expect(providerValue(wrapper)).toBe('anthropic');
+  });
+
+  it('falls back to the first provider when the stored one is not on offer', async () => {
+    const wrapper = mountArea({ providers: [{ name: 'openai', model_name: 'gpt-5' }], initialProvider: 'deleted-since' });
+
+    expect(providerValue(wrapper)).toBe('openai');
+  });
 
   it('starts on the stored default agent when there is one', async () => {
     const wrapper = mountArea({ agents: ['researcher', 'writer'], defaultAgent: 'writer' });
