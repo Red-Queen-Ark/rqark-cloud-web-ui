@@ -14,6 +14,7 @@
         ref="inputArea"
         :agents="chatSocket.agentNames"
         :initial-agent="chatStore.agentFor(sessionId) ?? chatSocket.sessionAgentName"
+        :initial-provider="chatSocket.sessionProviderName"
         :default-agent="chatSocket.defaultAgent"
         :providers="chatSocket.providers"
         :projects="projectStore.sorted"
