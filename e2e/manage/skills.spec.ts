@@ -69,6 +69,17 @@ test('uninstalling a skill asks the agent cloud and offers install again', async
   expect(removed).toBe('DELETE');
 });
 
+test('downloading a skill saves the original archive', async ({ page }) => {
+  const backend = await openSkills(page);
+
+  const downloadPromise = page.waitForEvent('download');
+  const menu = await openRowActions(page, page.getByTestId('skill-row-pdf-forms'));
+  await menu.getByTestId('skill-download-pdf-forms').click();
+
+  expect((await downloadPromise).suggestedFilename()).toBe('pdf-forms.zip');
+  expect(backend.requests).toContain('GET /skills/pdf-forms/download');
+});
+
 test('deleting a skill removes its card', async ({ page }) => {
   const backend = await openSkills(page);
 

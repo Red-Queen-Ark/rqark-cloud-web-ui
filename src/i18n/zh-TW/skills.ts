@@ -20,6 +20,8 @@ export const skills = {
   uploaded: '技能已上傳',
   uploadError: '上傳技能失敗',
   notAZip: '技能一定要係 .zip 壓縮檔。',
+  downloadZip: '下載 zip',
+  downloadError: '下載技能壓縮檔失敗',
   delete: '刪除',
   deleteTitle: '刪除技能',
   deleteConfirm: '由市集刪除 {name}？已經安裝咗嘅沙盒會保留副本。',

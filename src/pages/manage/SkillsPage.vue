@@ -48,8 +48,15 @@
                 </div>
               </div>
 
-              <RowActionsMenu v-if="canManage">
+              <RowActionsMenu>
                 <li>
+                  <button :data-testid="`skill-download-${skill.name}`" :disabled="downloading === skill.name" @click="download(skill)">
+                    <span v-if="downloading === skill.name" class="loading loading-spinner loading-xs"></span>
+                    <DownloadIcon v-else class="h-4 w-4" />
+                    {{ t('skills.downloadZip') }}
+                  </button>
+                </li>
+                <li v-if="canManage">
                   <button class="text-error" :data-testid="`skill-delete-${skill.name}`" @click="deleteTarget = skill">{{ t('skills.delete') }}</button>
                 </li>
               </RowActionsMenu>
@@ -97,7 +104,7 @@
 <script setup lang="ts">
 import type { ApiSkillDto } from '@/api';
 import { deleteSkillsByName, getSkills } from '@/api';
-import { installSkill, listInstalledSkills, removeInstalledSkill, uploadSkillArchive } from '@/api-client/skills';
+import { downloadSkillArchive, installSkill, listInstalledSkills, removeInstalledSkill, uploadSkillArchive } from '@/api-client/skills';
 import DataListPanel from '@/components/DataListPanel.vue';
 import DataToolbar from '@/components/DataToolbar.vue';
 import FormModal from '@/components/FormModal.vue';
@@ -112,6 +119,7 @@ import { useApiError } from '@/composables/useApiError';
 import { formatSize } from '@/config/workspace';
 import { useAlertStore } from '@/stores/alertStore';
 import { formatDateTime } from '@/utils/datetime';
+import { saveBlob } from '@/utils/download';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -124,6 +132,7 @@ const installed = ref<Set<string>>(new Set());
 const canManage = ref(false);
 const loading = ref(true);
 const busy = ref('');
+const downloading = ref('');
 const deleting = ref(false);
 const deleteTarget = ref<ApiSkillDto | null>(null);
 const uploading = ref(false);
@@ -179,6 +188,22 @@ async function uninstall(skill: ApiSkillDto) {
     alertStore.addItem({ level: 'error', message: apiError(error, 'skills.uninstallError') });
   } finally {
     busy.value = '';
+  }
+}
+
+async function download(skill: ApiSkillDto) {
+  const name = skill.name ?? '';
+  if (!name) {
+    return;
+  }
+  downloading.value = name;
+  try {
+    const file = await downloadSkillArchive(name);
+    saveBlob(file.blob, file.filename);
+  } catch (error) {
+    alertStore.addItem({ level: 'error', message: apiError(error, 'skills.downloadError') });
+  } finally {
+    downloading.value = '';
   }
 }
 

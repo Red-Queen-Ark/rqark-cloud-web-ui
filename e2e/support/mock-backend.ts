@@ -497,6 +497,20 @@ export async function mockBackend(page_: Page, options: MockBackendOptions = {})
         return json(route, 200, { items: [...state.skills].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)), can_manage: session.is_superuser === true });
       }
 
+      const skillDownloadMatch = /^\/skills\/([^/]+)\/download$/.exec(path);
+      if (skillDownloadMatch && method === 'GET') {
+        const name = decodeURIComponent(skillDownloadMatch[1]);
+        if (!state.skills.some((row) => row.name === name)) {
+          return json(route, 404, { error: { code: 'NOT_FOUND', message: 'Skill not found.' } });
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/zip',
+          headers: { 'Content-Disposition': `attachment; filename="${name}.zip"` },
+          body: 'PK\u0003\u0004mock-archive',
+        });
+      }
+
       const skillMatch = /^\/skills\/([^/]+)$/.exec(path);
       if (skillMatch && method === 'DELETE') {
         const name = decodeURIComponent(skillMatch[1]);

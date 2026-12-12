@@ -27,6 +27,11 @@ export interface SkillUploadProgress {
   total: number;
 }
 
+export interface SkillDownload {
+  blob: Blob;
+  filename: string;
+}
+
 async function toApiError(response: Response): Promise<SkillApiError> {
   let code = `HTTP_${response.status}`;
   let message = response.statusText || `Request failed with status ${response.status}`;
@@ -60,6 +65,36 @@ export async function installSkill(name: string): Promise<InstalledSkill> {
 
 export async function removeInstalledSkill(name: string): Promise<void> {
   await request(`/workspace/skills/${encodeURIComponent(name)}`, { method: 'DELETE' });
+}
+
+function filenameFrom(header: string | null, fallback: string): string {
+  if (!header) {
+    return fallback;
+  }
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1]);
+    } catch {
+      return fallback;
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1] : fallback;
+}
+
+/**
+ * Fetches a skill's archive exactly as it was uploaded.
+ *
+ * The marketplace never unpacks it, so what comes back is the same zip an admin
+ * pushed, ready to be stored somewhere else and uploaded again.
+ */
+export async function downloadSkillArchive(name: string): Promise<SkillDownload> {
+  const response = await fetchWithAuth(`${apiBaseUrl()}/skills/${encodeURIComponent(name)}/download`);
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  return { blob: await response.blob(), filename: filenameFrom(response.headers.get('Content-Disposition'), `${name}.zip`) };
 }
 
 function xhrUpload(file: File, onProgress?: (progress: SkillUploadProgress) => void): Promise<XMLHttpRequest> {

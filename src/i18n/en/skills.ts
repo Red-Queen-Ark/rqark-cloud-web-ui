@@ -20,6 +20,8 @@ export const skills = {
   uploaded: 'Skill uploaded',
   uploadError: 'Could not upload the skill',
   notAZip: 'A skill is a .zip archive.',
+  downloadZip: 'Download zip',
+  downloadError: 'Could not download the skill archive',
   delete: 'Delete',
   deleteTitle: 'Delete skill',
   deleteConfirm: 'Delete {name} from the marketplace? Installed copies stay in the sandboxes that already have them.',
