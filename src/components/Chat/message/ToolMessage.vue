@@ -16,12 +16,26 @@
 
         <span class="shrink-0 font-mono font-medium" :class="state(tool_call) === 'error' ? 'text-error' : 'text-base-content/80'">{{ tool_call.function.name }}</span>
 
-        <span v-if="summary(tool_call).detail" class="min-w-0 truncate font-mono text-base-content/50" :data-testid="`tool-detail-${tool_call.id}`">{{ summary(tool_call).detail }}</span>
+        <span v-if="summary(tool_call).detail" class="min-w-0 truncate font-mono text-base-content/50" :title="summary(tool_call).detail" :aria-label="summary(tool_call).detail" :data-testid="`tool-detail-${tool_call.id}`">{{
+          summary(tool_call).detail
+        }}</span>
 
         <span v-if="summary(tool_call).meta" class="badge badge-ghost badge-xs shrink-0 font-mono" :data-testid="`tool-meta-${tool_call.id}`">{{ summary(tool_call).meta }}</span>
       </summary>
 
       <div class="collapse-content border-base-300/60 border-t px-2 py-2">
+        <!-- The full arguments, so a parameter the summary line cuts can always be read. -->
+        <div v-if="argsFor(tool_call)" class="mb-2" :data-testid="`tool-args-${tool_call.id}`">
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <span class="text-base-content/50 text-xs">{{ t('chat.toolArguments') }}</span>
+            <button class="btn btn-ghost btn-xs" :data-testid="`tool-args-copy-${tool_call.id}`" @click.prevent="copyArgs(tool_call)">
+              <CheckIcon v-if="copied === tool_call.id" class="h-3.5 w-3.5 text-success" />
+              <span v-else>{{ t('chat.copyArguments') }}</span>
+            </button>
+          </div>
+          <pre class="scrollbar-thin max-h-72 overflow-auto rounded bg-base-300/40 p-2 font-mono text-xs whitespace-pre-wrap break-words" :data-testid="`tool-args-body-${tool_call.id}`">{{ argsFor(tool_call) }}</pre>
+        </div>
+
         <!-- A diff is the point of an edit call, so it is preferred over the verdict the tool returns. -->
         <template v-if="diffFor(tool_call)">
           <pre
@@ -52,7 +66,8 @@
 import AlertIcon from '@/components/svg/AlertIcon.vue';
 import CheckIcon from '@/components/svg/CheckIcon.vue';
 import { buildToolDiff, clipResult, resultBody, summariseTool, toolState, type DiffLine, type ToolState } from '@/utils/toolDisplay';
-import { reactive } from 'vue';
+import { formatToolArguments } from '@/utils/toolDetail';
+import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const DIFF_CLASS: Record<DiffLine['kind'], string> = {
@@ -166,6 +181,31 @@ function body(call: ChatToolCall): string {
 
 function showAll(id: string) {
   expanded.add(id);
+}
+
+/** The full arguments of a call, or '' when the call carries none. */
+function argsFor(call: ChatToolCall): string {
+  return formatToolArguments(call.function.arguments);
+}
+
+const copied = ref('');
+
+async function copyArgs(call: ChatToolCall) {
+  const text = argsFor(call);
+  if (!text) {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    copied.value = call.id;
+    window.setTimeout(() => {
+      if (copied.value === call.id) {
+        copied.value = '';
+      }
+    }, 1500);
+  } catch {
+    return;
+  }
 }
 
 function diffGutter(kind: DiffLine['kind']): string {

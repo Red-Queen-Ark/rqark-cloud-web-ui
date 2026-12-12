@@ -57,7 +57,11 @@ describe('formatToolDetail', () => {
 
   it('returns an empty string when the display value is missing', () => {
     expect(formatToolDetail('read_file', {})).toBe('');
-    expect(formatToolDetail('mystery', { anything: 1 })).toBe('');
+    expect(formatToolDetail('mystery', { anything: {} })).toBe('');
+  });
+
+  it('summarises an unknown tool by its primitive arguments', () => {
+    expect(formatToolDetail('mystery', { anything: 1, other: 'x' })).toBe('[anything=1, other=x]');
   });
 });
 

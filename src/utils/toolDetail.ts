@@ -41,6 +41,35 @@ function truncate(value: string): string {
   return value.length > DETAIL_MAX_LENGTH ? `${value.slice(0, DETAIL_MAX_LENGTH)}…` : value;
 }
 
+/**
+ * A one-line summary of a call's primitive arguments, the shape opencode uses
+ * for a tool it has no dedicated formatter for: `[path=src/a.ts, mode=append]`.
+ * Nested objects and arrays are left out — the full JSON is still reachable by
+ * expanding the call, so the row only has to carry the scalar fields.
+ */
+export function primitiveInputSummary(args: Record<string, unknown>, omit: readonly string[] = []): string {
+  const parts = Object.entries(args)
+    .filter(([key, value]) => !omit.includes(key) && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
+    .map(([key, value]) => `${key}=${String(value)}`);
+  if (parts.length === 0) {
+    return '';
+  }
+  return truncate(`[${parts.join(', ')}]`);
+}
+
+/**
+ * The full arguments of a call, pretty-printed for the expanded body. While the
+ * JSON is still streaming the raw text is handed back unchanged, so a call in
+ * flight shows what has arrived rather than nothing.
+ */
+export function formatToolArguments(raw: string): string {
+  const args = parseToolArguments(raw);
+  if (!args) {
+    return raw.trim();
+  }
+  return JSON.stringify(args, null, 2);
+}
+
 function formatPlanUpdateDetail(items: unknown[]): string {
   if (items.length === 0) {
     return 'cleared';
@@ -56,7 +85,7 @@ function formatPlanUpdateDetail(items: unknown[]): string {
 export function formatToolDetail(toolName: string, args: Record<string, unknown>): string {
   const displayKey = getDisplayKey(toolName);
   if (!displayKey) {
-    return '';
+    return primitiveInputSummary(args);
   }
 
   const value = args[displayKey];

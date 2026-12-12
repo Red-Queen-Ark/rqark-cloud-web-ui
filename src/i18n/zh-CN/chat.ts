@@ -53,6 +53,8 @@ export const chat = {
   thinking: '思考',
   summary: '压缩摘要',
   toolRunning: '执行中…',
+  toolArguments: '参数',
+  copyArguments: '复制',
   showAllLines: '显示其余 {count} 行',
   scrollToBottom: '回到最新',
   micConnecting: '连接中…',
