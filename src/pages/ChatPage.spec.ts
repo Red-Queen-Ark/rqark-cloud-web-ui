@@ -28,6 +28,7 @@ vi.mock('@/composables/useChatSocket', async () => {
         agents: ref(socket.agentsValue),
         agentNames: ref(socket.agentsValue.map((agent) => agent.name)),
         defaultAgent: ref(''),
+        sessionProviderName: ref(''),
         providers: ref(socket.providersValue),
         history: ref([]),
         planItems: ref([]),
@@ -222,6 +223,43 @@ describe('ChatPage', () => {
     // The home page picks the agent, then hands the turn over to a page that
     // never saw it; the picker must not fall back to the first agent there.
     expect(wrapper.get('[data-testid="chat-agent-select"]').attributes('data-value')).toBe('writer');
+  });
+
+  it('comes up on the model the start page sent the turn to', async () => {
+    socket.providersValue = [
+      { name: 'openai', model_name: 'gpt-5' },
+      { name: 'anthropic', model_name: 'claude' },
+    ];
+    useChatStore().setPendingTurn({ sessionId: 'session-a', content: 'hello there', agent: 'researcher', provider: 'anthropic' });
+
+    const { wrapper } = await mountChat('/en/chat/session-a');
+
+    // The model picked on the home page has to survive the hand-off: the new
+    // session stores no provider yet, so the picker must not fall to the first.
+    expect(wrapper.get('[data-testid="chat-provider-select"]').attributes('data-value')).toBe('anthropic');
+  });
+
+  it('writes the handed-over model onto the session so a reload restores it', async () => {
+    useChatStore().setPendingTurn({ sessionId: 'session-a', content: 'hello there', agent: 'researcher', provider: 'anthropic' });
+
+    await mountChat('/en/chat/session-a');
+    await flushPromises();
+
+    expect(api.putSessionsByUuid).toHaveBeenCalledWith({ path: { uuid: 'session-a' }, body: { provider_name: 'anthropic' } });
+  });
+
+  it('writes a model picked in the chat onto the session', async () => {
+    socket.providersValue = [
+      { name: 'openai', model_name: 'gpt-5' },
+      { name: 'anthropic', model_name: 'claude' },
+    ];
+    const { wrapper } = await mountChat('/en/chat/session-a');
+
+    await wrapper.get('[data-testid="chat-provider-option"][data-value="anthropic"]').trigger('click');
+    await flushPromises();
+
+    expect(api.putSessionsByUuid).toHaveBeenCalledWith({ path: { uuid: 'session-a' }, body: { provider_name: 'anthropic' } });
+    expect(useChatStore().providerFor('session-a')).toBe('anthropic');
   });
 
   it('sends the images a turn from the home page was carrying', async () => {

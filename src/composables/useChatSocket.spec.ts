@@ -348,6 +348,15 @@ describe('useChatSocket', () => {
     expect(chatSocket.sessionAgentName).toBe('');
   });
 
+  it('restores the provider the session was talked to with', async () => {
+    (api.getSessionsByUuid as Mock).mockResolvedValue({ data: { id: 'session-a', plan_items: [], provider_name: 'anthropic' } });
+
+    const chatSocket = openChat(ref('session-a'));
+    await chatSocket.load();
+
+    expect(chatSocket.sessionProviderName).toBe('anthropic');
+  });
+
   it('forgets the session agent when there is no session', async () => {
     const sessionId = ref<string | undefined>('session-a');
     (api.getSessionsByUuid as Mock).mockResolvedValue({ data: { id: 'session-a', plan_items: [], agent_id: 'agent-1' } });

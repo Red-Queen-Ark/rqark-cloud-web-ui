@@ -172,6 +172,7 @@ export type ApiCreateSessionRequest = {
     agent_id?: string;
     plan_items?: Array<RepositorySessionPlanItem>;
     project_id?: string;
+    provider_name?: string;
     source?: string;
     title?: string;
     uuid?: string;
@@ -396,6 +397,7 @@ export type ApiSessionDto = {
     id?: string;
     plan_items?: Array<RepositorySessionPlanItem>;
     project_id?: string;
+    provider_name?: string;
     source?: string;
     title?: string;
     updated_at?: string;
@@ -568,6 +570,7 @@ export type ApiUpdateSessionRequest = {
     }>;
     plan_items?: Array<RepositorySessionPlanItem>;
     project_id?: string;
+    provider_name?: string;
     source?: string;
     title?: string;
 };
@@ -707,7 +710,7 @@ export type RepositorySessionPlanItem = {
     status?: string;
 };
 
-export type UtilsCode = 'UNAUTHORIZED' | 'FORBIDDEN' | 'BAD_REQUEST' | 'NOT_FOUND' | 'CONFLICT' | 'INVALID_CONTENT' | 'IMMUTABLE_FIELD' | 'PINNED_LIMIT' | 'STATE_CONFLICT' | 'AGENT_AMBIGUOUS' | 'PROVIDER_AMBIGUOUS' | 'LAST_SUPERUSER' | 'BAD_GATEWAY' | 'INTERNAL';
+export type UtilsCode = 'UNAUTHORIZED' | 'FORBIDDEN' | 'BAD_REQUEST' | 'NOT_FOUND' | 'CONFLICT' | 'INVALID_CONTENT' | 'IMMUTABLE_FIELD' | 'PINNED_LIMIT' | 'STATE_CONFLICT' | 'AGENT_AMBIGUOUS' | 'PROVIDER_AMBIGUOUS' | 'LAST_SUPERUSER' | 'PAYLOAD_TOO_LARGE' | 'BAD_GATEWAY' | 'INTERNAL';
 
 export type UtilsError = {
     code?: UtilsCode;

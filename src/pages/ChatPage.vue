@@ -14,6 +14,7 @@
         ref="inputArea"
         :agents="chatSocket.agentNames"
         :initial-agent="chatStore.agentFor(sessionId) ?? chatSocket.sessionAgentName"
+        :initial-provider="chatStore.providerFor(sessionId) ?? chatSocket.sessionProviderName"
         :default-agent="chatSocket.defaultAgent"
         :providers="chatSocket.providers"
         :projects="projectStore.sorted"
@@ -21,6 +22,7 @@
         :status="chatSocket.status"
         :streaming="chatSocket.streaming"
         @project-change="changeProject"
+        @provider-change="changeProvider"
         @submit="handleSubmit"
         @content-change="saveDraft"
         @stop="chatSocket.stop"
@@ -125,16 +127,34 @@ function handleSubmit(payload: { content: string; agent: string; provider: strin
     },
     payload.images ?? [],
   );
-  // Kept beside the session so the picker comes back to this agent rather than
-  // the first one in the listing, both after the pending turn is flushed and
-  // when the chat is reopened later in the same page load.
-  if (sessionId.value) {
-    chatStore.setSessionAgent(sessionId.value, payload.agent);
+  // Kept beside the session so the picker comes back to this agent and model
+  // rather than the first entries in the listings, both after the pending turn
+  // is flushed and when the chat is reopened later in the same page load. The
+  // model is written onto the session by changeProvider and by the engine's own
+  // turn save, so nothing needs writing here.
+  if (id) {
+    chatStore.setSessionAgent(id, payload.agent);
+    chatStore.setSessionProvider(id, payload.provider);
   }
   scrollToBottom();
 }
 
 const sessionProject = computed(() => (sessionId.value ? (chatStore.sessionProjects[sessionId.value] ?? null) : null));
+
+/**
+ * Records the model the user picked and writes it onto the session, so a reload
+ * — which rebuilds the picker from the cloud — comes back to it instead of the
+ * first provider. Kept beside the session too, so the picker holds the choice for
+ * the rest of this page load even before the write lands.
+ */
+function changeProvider(provider: string) {
+  const id = sessionId.value;
+  if (!id || !provider) {
+    return;
+  }
+  chatStore.setSessionProvider(id, provider);
+  void putSessionsByUuid({ path: { uuid: id }, body: { provider_name: provider } as ApiUpdateSessionRequest });
+}
 
 /**
  * Writes the project onto the session. The engine reads the stored value when
@@ -199,10 +219,14 @@ onMounted(async () => {
   const pending = chatStore.takePendingTurn(sessionId.value ?? '');
   if (pending) {
     // The turn arrives from the home page, which never showed this session: the
-    // agent it was written for is the one the picker has to come up on. Taking
-    // the turn clears the store's only copy, so it is recorded as the session's
-    // agent before it is sent.
+    // agent and model it was written for are the ones the picker has to come up
+    // on. Taking the turn clears the store's only copy, so both are recorded
+    // before it is sent.
     chatStore.setSessionAgent(pending.sessionId, pending.agent);
+    chatStore.setSessionProvider(pending.sessionId, pending.provider);
+    if (pending.provider) {
+      void putSessionsByUuid({ path: { uuid: pending.sessionId }, body: { provider_name: pending.provider } as ApiUpdateSessionRequest });
+    }
     chatSocket.send(pending.content, pending.agent, pending.provider, undefined, pending.images ?? []);
   }
 });
