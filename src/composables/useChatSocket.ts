@@ -75,12 +75,12 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     return expiresAt !== null && expiresAt - Date.now() <= TOKEN_RENEWAL_SKEW_MS;
   }
 
-  async function renewAccessToken(force = false): Promise<void> {
+  async function renewAccessToken(force = false): Promise<boolean> {
     if (!force && !tokenRejected && !accessTokenNeedsRenewal()) {
-      return;
+      return true;
     }
     tokenRejected = false;
-    await refreshSession();
+    return refreshSession();
   }
 
   function pushToken(token: string | undefined = authStore.accessToken) {
@@ -116,7 +116,10 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   async function answerTokenRequest(): Promise<void> {
-    await renewAccessToken(true);
+    if (!(await renewAccessToken(true))) {
+      alertStore.addItem({ level: 'error', message: i18n.global.t('error.UNAUTHORIZED') });
+      return;
+    }
     pushToken();
     if (ws.value?.readyState === WebSocket.OPEN) {
       scheduleTokenRenewal();
@@ -400,8 +403,11 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   async function openFreshConnection(): Promise<void> {
-    if (toValue(sessionId)) {
-      await renewAccessToken();
+    if (toValue(sessionId) && !(await renewAccessToken())) {
+      status.value = 'error';
+      endStreaming();
+      alertStore.addItem({ level: 'error', message: i18n.global.t('error.UNAUTHORIZED') });
+      return;
     }
     openSocket();
   }

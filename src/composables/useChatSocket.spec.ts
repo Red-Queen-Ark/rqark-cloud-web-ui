@@ -674,6 +674,41 @@ describe('useChatSocket', () => {
     expect(socket.sent).toEqual([JSON.stringify({ kind: 'token', token: useAuthStore().accessToken })]);
   });
 
+  it('says the session is over when the token it asked for cannot be rotated', async () => {
+    useAuthStore().setTokens(validToken(), 'refresh-token');
+
+    const chatSocket = openChat(ref('session-a'));
+    await chatSocket.load();
+    const socket = FakeSocket.instances[0] as FakeSocket;
+    socket.open();
+    const alertStore = useAlertStore();
+    const alert = vi.spyOn(alertStore, 'addItem');
+    (refreshSession as Mock).mockResolvedValue(false);
+
+    socket.onmessage?.({ data: JSON.stringify(envelope({ type: 'token_required', content: '' })) });
+    await flushPromises();
+
+    expect(alert).toHaveBeenCalledWith({ level: 'error', message: expect.stringContaining('sign in again') });
+    expect(socket.sent).toEqual([]);
+  });
+
+  it('does not reopen a socket on a token it could not rotate', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+    const chatSocket = openChat(ref('session-a'));
+    await chatSocket.load();
+    (refreshSession as Mock).mockResolvedValue(false);
+
+    (FakeSocket.instances[0] as FakeSocket).serverClose(4401);
+    vi.advanceTimersByTime(1000);
+    await flushPromises();
+
+    expect(FakeSocket.opened).toHaveLength(1);
+    expect(chatSocket.status).toBe('error');
+    expect(chatSocket.streaming).toBe(false);
+  });
+
   it('keeps the token request out of the conversation', async () => {
     const chatSocket = openChat(ref('session-a'));
     await chatSocket.load();
