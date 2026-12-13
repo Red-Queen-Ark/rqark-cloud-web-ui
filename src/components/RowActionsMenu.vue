@@ -15,13 +15,6 @@
       <EllipsisVerticalIcon class="h-4 w-4" />
     </button>
 
-    <!--
-      The menu is teleported out of the table on purpose. Every list page pins
-      its actions column with `sticky`, inside a container that scrolls both
-      ways, and the head is pinned over it: a menu rendered in the cell would be
-      clipped by the container and painted under the pinned head. Fixed
-      positioning against the button's box sidesteps both.
-    -->
     <Teleport to="body">
       <ul
         v-if="open"
@@ -44,11 +37,10 @@ import { useI18n } from 'vue-i18n';
 
 withDefaults(
   defineProps<{
-    /** The trigger's accessible name; the shared "more actions" label by default. */
     label?: string;
-    /** Extra classes for the trigger, for a row that paints its own button. */
+
     triggerClass?: string;
-    /** Test hooks for callers whose menu is not a table row's. */
+
     triggerTestId?: string;
     menuTestId?: string;
   }>(),
@@ -62,7 +54,6 @@ withDefaults(
 
 const { t } = useI18n();
 
-/** Space kept between the button, the menu and the window edge, in pixels. */
 const GAP = 4;
 const EDGE = 8;
 
@@ -70,14 +61,9 @@ const open = ref(false);
 const trigger = ref<HTMLButtonElement | null>(null);
 const menu = ref<HTMLElement | null>(null);
 const box = ref({ top: 0, left: 0, ready: false });
-/** Where the button sat when the menu opened, to tell a move from noise. */
+
 const anchored = { top: 0, left: 0 };
 
-/**
- * Hangs the menu off the button: below it when that leaves room, above it
- * otherwise, and flush with the button's right edge without running off screen.
- * Runs before the browser paints, so the menu never shows at the wrong place.
- */
 function place() {
   const button = trigger.value?.getBoundingClientRect();
   const panel = menu.value?.getBoundingClientRect();
@@ -122,7 +108,6 @@ async function close() {
   listen(false);
 }
 
-/** A click anywhere but the button or the menu puts the menu away, as does Escape. */
 function onPointerDown(event: MouseEvent) {
   const target = event.target as Node | null;
 
@@ -142,11 +127,6 @@ function onKeydown(event: KeyboardEvent) {
   trigger.value?.focus();
 }
 
-/**
- * A scroll that carries the button with it would leave the menu hanging over the
- * wrong row, so that closes it. A scroll somewhere else, such as the chat history
- * filling in behind the sidebar, leaves the button where it is and must not.
- */
 function onScroll() {
   const button = trigger.value?.getBoundingClientRect();
 

@@ -5,7 +5,6 @@ import { useThemeStore } from './themeStore';
 let systemDark = false;
 let listeners: ((event: MediaQueryListEvent) => void)[] = [];
 
-/** Replaces the stub from test-setup with one whose `matches` can be flipped. */
 function stubSystemPreference(dark: boolean) {
   systemDark = dark;
   listeners = [];
@@ -21,7 +20,6 @@ function stubSystemPreference(dark: boolean) {
   }));
 }
 
-/** Pretends the OS switched its appearance, as the browser would report it. */
 function flipSystemPreference(dark: boolean) {
   systemDark = dark;
   for (const listener of listeners) {

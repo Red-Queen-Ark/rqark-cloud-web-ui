@@ -32,15 +32,12 @@ const route = useRoute();
 const current = computed(() => languageOption(locale.value));
 
 function select(value: string) {
-  // The menu opens through :focus-within, and daisyUI disables pointer events on
-  // an open dropdown's trigger, so the focus has to be released to close it.
   (document.activeElement as HTMLElement | null)?.blur();
 
   if (value === locale.value) {
     return;
   }
-  // Keep the query string so deep links such as the reset-password token survive
-  // a language switch.
+
   void router.push({ name: route.name, params: { lang: value }, query: route.query });
 }
 </script>

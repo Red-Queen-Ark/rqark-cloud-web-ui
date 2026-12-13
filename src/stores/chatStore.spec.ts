@@ -12,7 +12,7 @@ describe('chatStore', () => {
     store.setPendingTurn({ sessionId: 'session-a', content: 'hello', agent: 'researcher', provider: 'openai' });
 
     expect(store.takePendingTurn('session-a')).toEqual({ sessionId: 'session-a', content: 'hello', agent: 'researcher', provider: 'openai' });
-    // Taken once: a remount must not send the same turn again.
+
     expect(store.takePendingTurn('session-a')).toBeNull();
   });
 

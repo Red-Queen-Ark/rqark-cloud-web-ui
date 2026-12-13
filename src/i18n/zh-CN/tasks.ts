@@ -67,13 +67,11 @@ export const tasks = {
   actions: '操作',
   updated: '更新时间',
   view: '查看',
-
   back: '返回任务列表',
   backToTask: '返回任务',
   detailLoading: '加载任务中',
   detailNotFound: '没有这个任务。',
   detailNotFoundDesc: '它不存在，或者属于另一个账号。',
-
   runs: '执行记录',
   runsEmpty: '还没跑过。',
   runsEmptyDesc: '任务每次触发都会在这里留一条记录。',
@@ -95,7 +93,6 @@ export const tasks = {
   pageInfo: '第 {first}–{last} 项，共 {total} 项',
   previous: '上一页',
   next: '下一页',
-
   sessionTitle: '执行对话记录',
   sessionNotFound: '没有这个 Session。',
   sessionNotFoundDesc: '记录已经删除，或者属于另一个账号。',

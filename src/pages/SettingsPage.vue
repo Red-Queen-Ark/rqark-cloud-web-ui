@@ -68,8 +68,6 @@ const router = useRouter();
 const themeStore = useThemeStore();
 const authStore = useAuthStore();
 
-// The web build is served by the same origin as the backends, so it has
-// nothing to configure. The desktop app has to be told where they are.
 const desktop = isDesktop();
 
 const profile = reactive({ username: '', email: '', displayName: '' });
@@ -77,8 +75,6 @@ const selectedFamily = ref<string>(themeStore.family);
 const selectedMode = ref<ThemeMode>(themeStore.mode);
 const selectedLanguage = ref(languageOption(locale.value).value);
 
-// Appearance and language are device preferences with no API behind them, so
-// they apply on change and the single Save button only writes the account.
 function applyTheme() {
   themeStore.setFamily(selectedFamily.value as typeof themeStore.family);
 }
@@ -104,7 +100,6 @@ onMounted(() => {
   selectedLanguage.value = languageOption(locale.value).value;
 });
 
-// The header switchers can change these while the page is open.
 watch(locale, (value) => {
   selectedLanguage.value = languageOption(value).value;
 });

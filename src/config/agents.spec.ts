@@ -10,8 +10,6 @@ describe('agent subagent detection', () => {
   });
 
   it('does not mistake the subagent prompt for the subagent tool', () => {
-    // `SubAgentPrompt` only tells the model how to behave as a subagent; it is
-    // `SubAgent` that lets an agent spawn one, and only that is the marker.
     expect(agentHasSubAgent([{ name: 'SubAgentPrompt' }])).toBe(false);
   });
 });
@@ -23,9 +21,6 @@ describe('agent skill catalogue', () => {
   });
 
   it('places the skills prompt between the workspace prompts and the clock', () => {
-    // rqark-app gives `SkillsPrompt` priority 55: after `AgentsMdPrompt` (50)
-    // and before `DateTimePrompt` (60), so the list sits with the rest of the
-    // workspace context rather than beside the character.
     const names = AGENT_PROMPTS.map((spec) => spec.name);
     expect(names.indexOf('SkillsPrompt')).toBeGreaterThan(names.indexOf('AgentsMdPrompt'));
     expect(names.indexOf('SkillsPrompt')).toBeLessThan(names.indexOf('DateTimePrompt'));

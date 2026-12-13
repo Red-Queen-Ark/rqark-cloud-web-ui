@@ -84,14 +84,8 @@ const initials = computed(() => {
   return name ? name.slice(0, 1).toUpperCase() : '?';
 });
 
-// The header names the page the user is on, taking both texts from the same
-// navigation entry that renders the sidebar.
 const navItem = computed(() => manageSiderItemFor(route.name as string) ?? siderItemFor(route.name as string));
 
-// A chat is not a navigation entry, so the header names the session the route
-// points at instead. The sidebar owns the session list and publishes its
-// titles, which is also what keeps a renamed session in step with the header.
-// An id nothing has listed yet is `undefined` rather than an empty title.
 const sessionTitle = computed(() => {
   const uuid = route.params.uuid;
   return route.name === 'chat' && typeof uuid === 'string' ? chatStore.sessionTitles[uuid] : undefined;

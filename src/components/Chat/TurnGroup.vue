@@ -41,12 +41,11 @@ import { useI18n } from 'vue-i18n';
 type AssistantEntry = Extract<ChatHistoryEntry, { role: 'assistant' }>;
 
 const props = defineProps<{
-  /** The assistant and tool entries of one turn, in arrival order. */
   entries: ChatHistoryEntry[];
   toolResult: Record<string, ChatToolMessage>;
-  /** The user message that opened the turn, when there is one; its time is the turn's start. */
+
   startedAt?: string;
-  /** True while this is the turn still being written. */
+
   streaming?: boolean;
 }>();
 
@@ -59,14 +58,12 @@ const open = ref(false);
 
 const assistantEntries = computed(() => props.entries.filter((entry): entry is AssistantEntry => entry.role === 'assistant'));
 
-/** The entries that carry something to fold: reasoning, tool calls, or both. */
 const activityEntries = computed(() => assistantEntries.value.filter((entry) => entry.data.reasoning_content || entry.data.tool_calls?.length));
 
 const toolCount = computed(() => assistantEntries.value.reduce((total, entry) => total + (entry.data.tool_calls?.length ?? 0), 0));
 
 const hasActivity = computed(() => activityEntries.value.length > 0);
 
-/** What the turn says once it has stopped calling tools, read in order. */
 const answer = computed(() =>
   assistantEntries.value
     .filter((entry) => !entry.data.tool_calls?.length)
@@ -85,7 +82,6 @@ const endedAt = computed(() => assistantEntries.value[assistantEntries.value.len
 
 const anchor = computed(() => props.entries[0]?.seq ?? 0);
 
-/** Elapsed time of the turn, or '' when either end is unknown. */
 const durationLabel = computed(() => {
   const start = Date.parse(props.startedAt ?? '');
   const end = Date.parse(endedAt.value);
@@ -101,11 +97,6 @@ const durationLabel = computed(() => {
   return `${minutes}m ${rest}s`;
 });
 
-/**
- * A toggle fired by binding `open` is the turn starting or ending, not the user
- * reaching for the fold: it is dropped so that the end of the turn can shut it.
- * Only a click that leaves the element disagreeing with `open` counts.
- */
 function onToggle() {
   const element = fold.value;
   if (!element || element.open === open.value) {

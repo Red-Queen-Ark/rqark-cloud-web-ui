@@ -10,7 +10,6 @@ const REVERT = '[data-testid="user-message-revert"]';
 const COPY = '[data-testid="user-message-copy"]';
 const BUBBLE = '[data-testid="user-message"]';
 
-// The dialog is teleported to the body, so it is outside the wrapper's own tree.
 const dialog = () => document.querySelector('[data-testid="form-modal-box"]');
 
 function message(id?: string): ChatUserMessage {

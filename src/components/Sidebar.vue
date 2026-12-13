@@ -13,10 +13,6 @@
           <span class="truncate text-lg font-bold tracking-tight">{{ appName }}</span>
         </div>
 
-        <!-- daisyUI 5 gives .menu `width: fit-content`, which collapses the row
-             highlight to the label width inside a stretched flex column, and
-             `flex-flow: column wrap` turns a tall list into extra columns that
-             scroll sideways. Keep width full and wrapping off. -->
         <ul class="menu menu-md w-full flex-nowrap scrollbar-thin flex-1 gap-1 overflow-x-hidden overflow-y-auto p-2">
           <li>
             <RouterLink :to="{ name: 'workspace', params: { lang: route.params.lang as string } }" :class="{ 'menu-active': route.name === 'workspace' }" data-testid="sidebar-workspace-link">
@@ -37,12 +33,6 @@
             </RouterLink>
           </li>
           <SidebarChatSessionsList />
-          <!-- <li v-for="item in visibleItems" :key="item.pageId">
-            <RouterLink :to="{ name: item.pageId }" :class="{ 'menu-active': isActive(item) }">
-              <component :is="item.icon" class="h-4 w-4" />
-              {{ t(item.i18nKey) }}
-            </RouterLink>
-          </li> -->
         </ul>
 
         <div v-if="manageItem" class="border-base-300 shrink-0 border-t p-2">
@@ -97,8 +87,6 @@ const manageItem = computed(() => {
   return item && (!item.superuserOnly || authStore.user?.is_superuser === true) ? item : undefined;
 });
 
-// The drawer overlays the page on small screens, so navigating has to dismiss
-// it. The checkbox is uncontrolled: the hamburger label toggles it natively.
 watch(
   () => route.fullPath,
   () => {

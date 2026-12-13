@@ -1,9 +1,8 @@
 export type ChatStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
 export interface ChatStatusSpec {
-  /** DaisyUI `status` modifier classes; empty when no dot should show. */
   dot: string;
-  /** i18n key for the dot's label; empty when no dot should show. */
+
   label: string;
 }
 

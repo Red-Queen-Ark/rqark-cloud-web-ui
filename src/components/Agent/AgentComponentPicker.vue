@@ -11,7 +11,6 @@
         </label>
 
         <template v-if="row.checked">
-          <!-- Known entry with plain params: one labelled input per parameter. -->
           <div v-if="row.spec && row.spec.params.length > 0" class="mt-2 ml-6 space-y-2">
             <label v-for="param in row.spec.params" :key="param.key" class="fieldset">
               <span class="fieldset-legend">{{ param.key }}</span>
@@ -36,7 +35,6 @@
             </label>
           </div>
 
-          <!-- A nested entry holds further lists, so it recurses instead. -->
           <div v-else-if="row.spec?.nested" class="border-base-300 mt-2 ml-6 space-y-3 border-l pl-4">
             <AgentComponentPicker
               :model-value="nestedRefs(row.name, 'prompts')"
@@ -56,7 +54,6 @@
             />
           </div>
 
-          <!-- Unknown entry: keep the params opaque so a newer engine's config survives. -->
           <pre v-else-if="row.spec === undefined && row.params" data-testid="agent-component-raw-params" class="bg-base-200 mt-2 ml-6 overflow-x-auto rounded p-2 text-xs">{{ JSON.stringify(row.params, null, 2) }}</pre>
         </template>
       </li>
@@ -75,7 +72,7 @@ const props = withDefaults(
     modelValue: AgentComponentRef[];
     kind: AgentComponentKind;
     label: string;
-    /** Namespaces the control ids so nested pickers stay unique on the page. */
+
     idPrefix: string;
     readonly?: boolean;
   }>(),
@@ -95,10 +92,6 @@ interface Row {
   checked: boolean;
 }
 
-/**
- * Every catalogue entry, ticked or not, followed by any entry the config names
- * that this build does not know, so nothing is hidden from the user.
- */
 const rows = computed<Row[]>(() => {
   const present = new Map(props.modelValue.map((ref) => [ref.name, ref]));
   const catalogue = agentCatalogue(props.kind);

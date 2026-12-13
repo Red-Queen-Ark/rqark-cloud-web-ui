@@ -171,8 +171,6 @@ describe('chatPlanItems', () => {
   });
 
   it('keeps an empty array as an empty plan rather than "no plan"', () => {
-    // The engine clears the plan by replacing it with nothing; that is a plan of
-    // no items, which the card renders as gone, not a payload to fall through.
     expect(chatPlanItems([])).toEqual([]);
   });
 });

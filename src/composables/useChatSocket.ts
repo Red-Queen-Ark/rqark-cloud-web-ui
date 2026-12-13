@@ -38,12 +38,9 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   const authStore = useAuthStore();
   const alertStore = useAlertStore();
   const agents = ref<AgentEntry[]>([]);
-  // A picker and the wire both address an agent by name; the id is only needed
-  // to resolve a stored default agent, so the selectable names are derived here
-  // rather than at every call site.
+
   const agentNames = computed(() => agents.value.map((agent) => agent.name));
-  // The agent the user picked as the default for this source, by name, or '' when
-  // the source holds none that can still be used.
+
   const defaultAgent = ref('');
   const sessionAgentId = ref('');
   const sessionAgentName = computed(() => agentNameById(agents.value, sessionAgentId.value || undefined));
@@ -52,8 +49,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   const ws = shallowRef<WebSocket>();
   const status = ref<ChatStatus>('idle');
   const streaming = ref(false);
-  // Set while the session's history and replay are being read, so the page can
-  // hold its transcript back instead of showing an empty one that then fills in.
+
   const loading = ref(false);
   const streamingFromSeq = ref<number | null | undefined>(undefined);
   const history = ref<ChatHistoryEntry[]>([]);
@@ -65,14 +61,9 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   let hasConnected = false;
   let pendingTurn: PendingTurn | null = null;
   let tokenRejected = false;
-  // The highest replay seq applied. Replay and the live socket overlap by
-  // design — the replay is a snapshot taken while the socket keeps streaming —
-  // so every frame carries a per-room seq and anything at or below this is a
-  // frame already folded into the history.
+
   let lastSeq = 0;
-  // Frames that arrive while a resync is reading. Applying them first would
-  // raise lastSeq past the replay's own frames and the replay would then be
-  // discarded as stale, losing the turn's opening.
+
   let resyncInFlight: Promise<void> | null = null;
   let buffered: string[] = [];
 
@@ -155,16 +146,6 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     }
   }
 
-  /**
-   * Reads the default agent this app's source holds and resolves it to a name.
-   *
-   * Read on every load rather than once, because the row is not the caller's to
-   * keep: the cloud drops it when the agent it names is deleted or unshared, and
-   * a name cached from an earlier load would then be a default the picker can no
-   * longer select. A source with no default answers 404, which is the ordinary
-   * shape of "nothing chosen yet" rather than a failure, so the error is left to
-   * resolve to ''.
-   */
   async function loadAgentDefault() {
     const { data } = await getAgentDefaultsBySource({ path: { source: SESSION_SOURCE } });
     defaultAgent.value = agentNameById(agents.value, data?.agent_id);
@@ -186,9 +167,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
       sessionProviderName.value = '';
       return;
     }
-    // Two endpoints by design: the messages endpoint answers with nothing else,
-    // and the session endpoint is where the plan and the agent are kept. Neither
-    // is optional.
+
     const [messagesResult, sessionResult] = await Promise.all([getSessionsByUuidMessages({ path: { uuid: id } }), getSessionsByUuid({ path: { uuid: id } })]);
     if (messagesResult.data) {
       replace(messagesResult.data as unknown as ChatHistoryEntry[]);
@@ -201,8 +180,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   function replace(messages: ChatHistoryEntry[]) {
     stream = openChatStream(messages);
     history.value = stream.messages;
-    // The history endpoint is the baseline the replay is layered on, so the
-    // numbering it was built from no longer describes what is on screen.
+
     lastSeq = 0;
   }
 
@@ -233,14 +211,11 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     if (events.length === 0) {
       return;
     }
-    // A running chat streams its events and clears them once it ends, so a
-    // non-empty replay is a turn still in flight: rebuild it on top of the
-    // history the session endpoint answered with.
+
     for (const envelope of events) {
       apply(envelope);
     }
-    // A turn that ended in an error keeps its replay when the partial save
-    // failed, and that one is over: its last event is the error.
+
     const last = events[events.length - 1].payload;
     streaming.value = !chatTurnDone(last) && chatPayloadError(last) === null;
     if (streaming.value) {
@@ -249,8 +224,6 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   async function resync() {
-    // Single flight. Pressing stop and losing the socket in the same moment used
-    // to run two history+replay reads, and both of them folded the same events.
     const inFlight = resyncInFlight;
     if (inFlight) {
       return inFlight;
@@ -269,7 +242,6 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   function flushBuffered() {
-    // Replayed frames are already in; anything newer than lastSeq applies.
     const frames = buffered;
     buffered = [];
     for (const frame of frames) {
@@ -301,12 +273,8 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   function apply(envelope: ChatEnvelope) {
-    // Already folded in: the same frame can reach here twice when a resync
-    // snapshot overlaps the live socket, or when a reconnect replays the tail.
     if (typeof envelope.seq === 'number') {
       if (envelope.seq === 1) {
-        // The room's counter restarted (a flushed or expired Redis key), so what
-        // is on screen is not numbered on the same scale any more.
         lastSeq = 0;
       }
       if (envelope.seq <= lastSeq) {
@@ -314,9 +282,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
       }
       lastSeq = envelope.seq;
     }
-    // The plan is session state rather than a message: the engine pushes the
-    // whole replaced plan as one array, which is kept beside the history instead
-    // of inside it.
+
     const plan = chatPlanItems(envelope.payload);
     if (plan) {
       planItems.value = plan;
@@ -325,8 +291,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     const before = stream.messages.length;
     stream = applyChatPayload(stream, envelope.agent_id, envelope.payload);
     history.value = stream.messages;
-    // The first entry to land after a send is where the turn being written
-    // begins, whatever its role: that is the fold the reader came to watch.
+
     if (streaming.value && streamingFromSeq.value === null && stream.messages.length > before) {
       streamingFromSeq.value = stream.messages[before]?.seq;
     }
@@ -354,9 +319,6 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     if (error) {
       endStreaming();
       if (error === CHAT_STOPPED) {
-        // The runner saves the partial turn before it announces the stop, so the
-        // stored session is now the truth for this turn: drop the locally
-        // streamed draft and read it back.
         void resync();
         return;
       }
@@ -405,8 +367,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
       status.value = 'connected';
       flushPending(socket);
       scheduleTokenRenewal();
-      // The first open is followed by load()'s own resync; only a reconnect
-      // arrives with a gap of events to catch up on.
+
       if (hasConnected) {
         void resync();
       }
@@ -491,15 +452,11 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   function endStreaming() {
     streamingFromSeq.value = undefined;
     streaming.value = false;
-    // The draft is keyed by agent id, which is the same key for every turn of a
-    // session: left in place, the next turn's chunks would be appended onto the
-    // stopped turn's text instead of starting a new entry.
+
     stream = openChatStream(stream.messages);
     history.value = stream.messages;
   }
 
-  // An empty list stays off the wire, so a text-only turn sends the same frame
-  // it always has.
   function turnFrame(content: string, agent: string, provider: string, images: string[]): string {
     return JSON.stringify(images.length > 0 ? { content, provider, agent, images } : { content, provider, agent });
   }
@@ -533,8 +490,6 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     }
     const socket = ws.value;
     if (socket?.readyState !== WebSocket.OPEN) {
-      // Nothing to stop on the wire: the turn cannot be running anywhere this
-      // client can still see, so the UI must not stay in its streaming state.
       endStreaming();
       return;
     }

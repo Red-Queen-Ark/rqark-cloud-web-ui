@@ -97,7 +97,6 @@ function mountArea(
   });
 }
 
-/** A mounted input whose speech probe has already answered, as the network would. */
 async function mountReadyArea(overrides: Parameters<typeof mountArea>[0] = {}) {
   const wrapper = mountArea(overrides);
   await flushPromises();
@@ -191,9 +190,7 @@ describe('ChatInputArea', () => {
     Object.defineProperty(input.element, 'files', { value: files, configurable: true });
     await input.trigger('change');
     await flushPromises();
-    // A tile exists as soon as the file is picked, so waiting for the tile waits
-    // for nothing. FileReader settles off the microtask queue, so poll until no
-    // tile is still reading rather than betting on one fixed macrotask.
+
     for (let attempt = 0; attempt < 100; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 10));
       await flushPromises();
@@ -287,7 +284,7 @@ describe('ChatInputArea', () => {
     }
     vi.stubGlobal('FileReader', RefusingReader);
     const file = imageFile();
-    // jsdom has no working Blob.arrayBuffer, so the bytes are supplied here.
+
     Object.defineProperty(file, 'arrayBuffer', { value: () => Promise.resolve(new Uint8Array([1, 2, 3, 4]).buffer) });
 
     await attach(wrapper, [file]);
@@ -328,8 +325,6 @@ describe('ChatInputArea', () => {
 
     await attach(wrapper, [imageFile()]);
 
-    // The read has already resolved by the time the input is reset, so Safari
-    // still has a live reference while it decodes the file.
     expect(wrapper.findAll('[data-testid="chat-image-remove"]')).toHaveLength(1);
     expect(seen).toEqual(['clear:']);
   });
@@ -407,8 +402,7 @@ describe('ChatInputArea', () => {
     const wrapper = mountArea({ agents: ['researcher', 'writer'] });
 
     await wrapper.get('[data-testid="chat-agent-option"][data-value="writer"]').trigger('click');
-    // The default is read on its own request, so it can land after the user has
-    // already chosen; the choice is the newer intent of the two.
+
     await wrapper.setProps({ defaultAgent: 'researcher' });
 
     expect(agentValue(wrapper)).toBe('writer');
@@ -423,8 +417,6 @@ describe('ChatInputArea', () => {
   it("moves to the chat's own agent when it arrives after the mount", async () => {
     const wrapper = mountArea({ agents: ['researcher', 'writer'] });
 
-    // A chat started from the home page mounts before the turn it was handed
-    // over has been read, so the agent can land a tick later.
     await wrapper.setProps({ initialAgent: 'writer' });
 
     expect(agentValue(wrapper)).toBe('writer');
@@ -671,7 +663,6 @@ describe('ChatInputArea file mention panel', () => {
     vi.useRealTimers();
   });
 
-  /** Types `text` into the editor, leaves the caret at the end, and settles the debounce. */
   async function typeMention(wrapper: ReturnType<typeof mountArea>, text: string) {
     const input = wrapper.get('[data-testid="chat-input"]');
     input.element.textContent = text;

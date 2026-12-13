@@ -13,8 +13,6 @@ describe('useApiError', () => {
   });
 
   it('keeps the backend message when the code covers unrelated causes', () => {
-    // BAD_REQUEST also reports unknown users, policy violations and bad bodies,
-    // so the specific message has to survive.
     const message = useApiError()({ error: { code: 'BAD_REQUEST', message: 'Current password is incorrect.' } });
     expect(message).toBe('Current password is incorrect.');
   });

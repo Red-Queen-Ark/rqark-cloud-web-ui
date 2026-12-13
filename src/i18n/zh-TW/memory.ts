@@ -15,7 +15,6 @@ export const memory = {
   autoEventLog: '每輪記一條日誌',
   autoEventLogHint: '關咗之後，每輪都唔會再寫日誌行，連佢自動記低嘅事實都一齊停。你叫佢記嘅事實照樣保留。',
   toggleError: '改唔到設定',
-
   back: '返回 agent 清單',
   detailLoading: '載入記憶日誌中',
   detailNotFound: '冇呢個 agent。',
@@ -28,7 +27,6 @@ export const memory = {
   logError: '無法載入記憶日誌',
   loadMore: '載入更多',
   loadedAll: '已經係全部。',
-
   hits: '引入：{count}',
   kindFact: '事實',
   kindEvent: '事件',

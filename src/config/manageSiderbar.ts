@@ -14,7 +14,6 @@ import StateIcon from '@/components/svg/StateIcon.vue';
 import UsersIcon from '@/components/svg/UsersIcon.vue';
 import type { SiderGroup, SiderItem } from './siderbar';
 
-/** Headings of the console sidebar, in display order. */
 export const manageSiderGroups: SiderGroup[] = [
   { key: 'overview', i18nKey: 'nav.group.overview' },
   { key: 'agents', i18nKey: 'nav.group.agents' },
@@ -133,7 +132,6 @@ export function manageSiderItemFor(pageId?: string): SiderItem | undefined {
   return manageSiderItems.find((item) => item.pageId === pageId || (pageId !== undefined && item.aliases?.includes(pageId) === true));
 }
 
-/** Groups the given entries under the declared headings, dropping empty headings. */
 export function groupManageSiderItems(items: SiderItem[]): { group: SiderGroup; items: SiderItem[] }[] {
   return manageSiderGroups.map((group) => ({ group, items: items.filter((item) => item.group === group.key) })).filter((entry) => entry.items.length > 0);
 }

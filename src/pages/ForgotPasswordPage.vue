@@ -56,8 +56,6 @@ async function submit() {
     return;
   }
 
-  // The backend answers 204 whether or not the address exists, so the UI must
-  // not reveal which one it was.
   alertStore.addItem({ level: 'success', message: t('forgotPassword.sent') });
 }
 </script>

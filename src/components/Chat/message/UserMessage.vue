@@ -69,7 +69,7 @@ const confirming = ref(false);
 const text = computed(() => props.message.content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n\n'));
 const textParts = computed(() => props.message.content.flatMap((part) => (part.type === 'text' ? [part] : [])));
 const imageParts = computed(() => props.message.content.flatMap((part) => (part.type === 'image_url' ? [part] : [])));
-/** Images that have painted, and those the browser gave up on, keyed by position. */
+
 const loadedImages = reactive(new Set<number>());
 const failedImages = reactive(new Set<number>());
 

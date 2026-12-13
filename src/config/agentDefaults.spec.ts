@@ -20,9 +20,6 @@ describe('agentNameById', () => {
   });
 
   it('answers nothing for a listing that carries no ids', () => {
-    // A data cloud that answers with names only cannot resolve a stored default,
-    // which is stored by id. Without this the first such entry would match the
-    // absent id and be read as the default the user chose.
     expect(agentNameById([{ name: 'researcher' }, { name: 'writer' }], 'agent-1')).toBe('');
     expect(agentNameById([{ name: 'researcher' }], undefined)).toBe('');
   });

@@ -10,21 +10,14 @@ export interface SiderItem {
   i18nKey: string;
   subtitleKey: string;
   icon: Component;
-  /** Hides the entry from callers that are not superusers. */
+
   superuserOnly?: boolean;
-  /** Key of the heading the entry is listed under, see `SiderGroup`. */
+
   group?: string;
-  /**
-   * Route names that belong to this entry without being its own page.
-   *
-   * A detail page is reached from the list and sits under the same heading, so
-   * it should keep the list's title in the header and keep the entry marked in
-   * the sidebar. Without this the two only match on the exact route name.
-   */
+
   aliases?: string[];
 }
 
-/** A heading in a sidebar, with the entries it collects. */
 export interface SiderGroup {
   key: string;
   i18nKey: string;
@@ -64,7 +57,6 @@ export const siderItems: SiderItem[] = [
   },
 ];
 
-/** The navigation entry a route name belongs to, if any. */
 export function siderItemFor(pageId?: string): SiderItem | undefined {
   return siderItems.find((item) => item.pageId === pageId || (pageId !== undefined && item.aliases?.includes(pageId) === true));
 }

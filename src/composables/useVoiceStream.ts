@@ -45,13 +45,6 @@ function closeErrorKey(code: number): string {
   return 'chat.micNetwork';
 }
 
-/*
- * One voice session per page, not per component.
- *
- * The session outlives ChatInputArea: switching sessions, or any remount of the input,
- * must not close the microphone or drop the wake word toggle. It ends when the user turns
- * it off, when the page goes away, or when it cannot be recovered.
- */
 const state = ref<VoiceStreamState>('idle');
 const errorKey = ref<string | null>(null);
 const mode = ref<VoiceStreamMode>('push');

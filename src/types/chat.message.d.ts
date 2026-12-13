@@ -92,7 +92,7 @@ interface ChatEnvelope<T = ChatPayload> {
   agent_id: string;
   path: string[];
   payload: T;
-  /** Per-room monotonic stamp from the replay log; absent on frames that were never recorded. */
+
   seq?: number;
 }
 
@@ -102,7 +102,7 @@ interface ChatTurnMessage {
   content: string;
   provider: string;
   agent: string;
-  /** Base64 data URIs, at most four, each under 5MB; the server re-checks them. */
+
   images?: string[];
 }
 

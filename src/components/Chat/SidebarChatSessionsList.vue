@@ -45,7 +45,6 @@ import { useRoute, useRouter } from 'vue-router';
 import SidebarProjectsList from './SidebarProjectsList.vue';
 import SidebarSessionRow from './SidebarSessionRow.vue';
 
-/** How often the sidebar looks for sessions started somewhere else. */
 const POLL_INTERVAL_MS = 5000;
 
 const { t } = useI18n();
@@ -56,23 +55,17 @@ const apiError = useApiError();
 const chatStore = useChatStore();
 const projectStore = useProjectStore();
 
-/**
- * Every chat session, both groups read from here. Kept whole rather than fetched
- * per group: one list is one request, and a session that moves between groups
- * moves without a second round trip.
- */
 const sessions = ref<ApiSessionDto[]>([]);
 const expanded = ref(true);
 const lang = computed(() => route.params.lang as string);
-/** The create action owns the home route, which is where a session is started. */
+
 const isHome = computed(() => route.name === 'home');
 const activeSessionId = computed(() => (typeof route.params.uuid === 'string' ? route.params.uuid : undefined));
 
-/** The sessions that belong to no project: the ones started before projects existed. */
 const unfiled = computed(() => sessions.value.filter((session) => !session.project_id));
 
 let pollTimer: ReturnType<typeof setInterval> | undefined;
-// A backend that stays down would otherwise stack one alert per poll.
+
 let loadFailed = false;
 
 function isActive(session: ApiSessionDto): boolean {
@@ -83,7 +76,6 @@ function timestamp(value?: string): number {
   return value ? new Date(value).getTime() : 0;
 }
 
-/** Newest activity first; a session the engine has not touched falls back to its creation. */
 function byRecency(a: ApiSessionDto, b: ApiSessionDto): number {
   return timestamp(b.updated_at ?? b.created_at) - timestamp(a.updated_at ?? a.created_at);
 }
@@ -98,7 +90,7 @@ async function loadSessions() {
     return;
   }
   loadFailed = false;
-  // The endpoint hands back its own array, so sort a copy rather than it.
+
   sessions.value = [...data].sort(byRecency);
   chatStore.setSessionTitles(sessions.value);
   chatStore.setSessionProjects(sessions.value);
@@ -121,7 +113,7 @@ function handleRenamed(id: string, title: string) {
 
 function handleDeleted(id: string) {
   sessions.value = sessions.value.filter((session) => session.id !== id);
-  // The chat route would otherwise keep pointing at a session that no longer exists.
+
   if (route.name === 'chat' && route.params.uuid === id) {
     void router.push({ name: 'home', params: { lang: lang.value } });
   }
@@ -143,15 +135,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* daisyUI's .menu turns every li into a wrapping flex column and the nested
-   list into `white-space: nowrap`. Both size a row by the longest title's
-   max-content, so one long name pushes the whole menu wider than the sidebar
-   and the text runs off the edge instead of ellipsizing. Plain block rows,
-   sized by the panel, keep the titles inside it.
-
-   Scoped to the session rows themselves: the kebab dropdown is nested inside
-   one of those rows, and it needs daisyUI's own grid item to stretch each
-   action to the menu's width. */
 .session-group,
 .session-group > ul,
 .session-group > ul > li {

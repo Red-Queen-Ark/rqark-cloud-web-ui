@@ -131,8 +131,6 @@ describe('useChatSocket', () => {
   });
 
   it('reads a listing of bare names, which is what an older data cloud answers with', async () => {
-    // A cloud that predates the id in the listing used to leave the picker with
-    // one nameless option per agent.
     (api.getAgentsNames as Mock).mockResolvedValue({ data: ['researcher', 'writer'] });
 
     const chatSocket = openChat(ref('session-a'));
@@ -195,8 +193,6 @@ describe('useChatSocket', () => {
     const chatSocket = openChat(ref('session-a'));
     await chatSocket.load();
 
-    // Names are unique per owner only, so a shared agent may repeat one the
-    // caller already has. The id is what picks the row; the name then carries.
     expect(chatSocket.defaultAgent).toBe('researcher');
     expect(chatSocket.agentNames).toEqual(['researcher', 'researcher']);
   });
@@ -212,8 +208,6 @@ describe('useChatSocket', () => {
     await nextTick();
     await flushPromises();
 
-    // The stored row can disappear under the app, so a default cached from an
-    // earlier session would be a stale one.
     expect(chatSocket.defaultAgent).toBe('researcher');
   });
 
@@ -225,8 +219,6 @@ describe('useChatSocket', () => {
     sessionId.value = 'session-b';
     await nextTick();
 
-    // The page stays mounted across a chat-to-chat navigation, so nothing else
-    // would ever ask for the second session's socket.
     expect(FakeSocket.opened.map(socketPath)).toEqual(['/agent-api/chat/ws/session-a', '/agent-api/chat/ws/session-b']);
     expect(FakeSocket.closed.map(socketPath)).toEqual(['/agent-api/chat/ws/session-a']);
   });
@@ -442,8 +434,6 @@ describe('useChatSocket', () => {
     socket.onmessage?.({ data: JSON.stringify({ agent_id: '', path: [], payload: { type: 'error', content: 'chat stopped' } }) });
     await flushPromises();
 
-    // The runner saves the partial turn before it announces the stop, so the
-    // streamed draft has to give way to what the session endpoint holds.
     expect(chatSocket.history.map((entry) => entry.role)).toEqual(['user', 'assistant']);
     expect(chatSocket.history[1]).toMatchObject({ data: { content: 'hel', id: 'a1' } });
     expect(chatSocket.streaming).toBe(false);
@@ -458,8 +448,6 @@ describe('useChatSocket', () => {
     const chatSocket = openChat(ref('session-a'));
     await chatSocket.load();
 
-    // A failed partial save keeps the replay, and that turn is over: its last
-    // event is the error the stop published.
     expect(chatSocket.history[0]).toMatchObject({ role: 'assistant', data: { content: 'Hel' } });
     expect(chatSocket.streaming).toBe(false);
   });
@@ -940,7 +928,7 @@ describe('useChatSocket', () => {
     const socket = FakeSocket.instances[0] as FakeSocket;
     const chunk = JSON.stringify({ agent_id: 'researcher:session-a', path: [], seq: 7, payload: { type: 'content', content: 'hi' } });
     socket.onmessage?.({ data: chunk });
-    // The same frame again, which is what an overlapping replay snapshot sends.
+
     socket.onmessage?.({ data: chunk });
 
     expect(chatSocket.history).toHaveLength(1);
@@ -954,8 +942,7 @@ describe('useChatSocket', () => {
 
     const socket = FakeSocket.instances[0] as FakeSocket;
     socket.onmessage?.({ data: JSON.stringify({ agent_id: 'researcher:session-a', path: [], seq: 1, payload: { type: 'content', content: 'stopped text' } }) });
-    // The read-back fails, so nothing replaces what is on screen and the draft
-    // the stop left behind is all the next turn has to build on.
+
     (api.getSessionsByUuidMessages as Mock).mockResolvedValue({ error: { code: 'UNAVAILABLE' } });
     socket.onmessage?.({ data: JSON.stringify({ agent_id: '', path: [], payload: { type: 'error', content: 'chat stopped' } }) });
     await flushPromises();
@@ -964,9 +951,7 @@ describe('useChatSocket', () => {
     socket.onmessage?.({ data: JSON.stringify({ agent_id: 'researcher:session-a', path: [], seq: 2, payload: { type: 'content', content: 'fresh answer' } }) });
 
     const answers = chatSocket.history.filter((entry) => entry.role === 'assistant');
-    // The draft is keyed by agent id, which never changes: without the reset the
-    // new turn's chunks would be appended onto the stopped text and the two
-    // answers would render as one bubble holding both.
+
     expect(answers.map((entry) => entry.data.content)).toEqual(['stopped text', 'fresh answer']);
   });
 

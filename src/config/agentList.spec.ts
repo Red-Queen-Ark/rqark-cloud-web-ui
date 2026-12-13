@@ -7,8 +7,6 @@ describe('toAgentEntries', () => {
   });
 
   it('reads a listing of bare names, which is what an older data cloud answers with', () => {
-    // Reading `entry.name` off a string yields nothing, which is how the picker
-    // came up with nameless options in front of a cloud that predates the ids.
     expect(toAgentEntries(['researcher', 'writer'])).toEqual([{ name: 'researcher' }, { name: 'writer' }]);
   });
 
@@ -22,8 +20,6 @@ describe('toAgentEntries', () => {
   });
 
   it('keeps two agents that share a name apart when they carry ids', () => {
-    // A shared agent may repeat a name the caller already has. They are separate
-    // rows, so they stay separate entries.
     expect(
       toAgentEntries([
         { id: 'own', name: 'Angel Holiday' },

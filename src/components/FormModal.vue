@@ -9,7 +9,6 @@
         <slot name="header-actions"></slot>
       </div>
 
-      <!-- Only the fields scroll, so a tall form never pushes the title or the actions out of the dialog. -->
       <div data-testid="form-modal-fields" class="scrollbar-thin min-h-0 flex-1 space-y-3 overflow-y-auto py-4">
         <slot></slot>
       </div>
@@ -32,14 +31,11 @@ withDefaults(
     description?: string;
     confirmLabel?: string;
     cancelLabel: string;
-    /** Styles the confirm action, e.g. btn-error for a destructive dialog. */
+
     confirmClass?: string;
     saving?: boolean;
     wide?: boolean;
-    /**
-     * Extra width utilities for the box, for the dialogs that lay their fields
-     * out in columns and would be cramped at the default width.
-     */
+
     boxClass?: string;
     readonly?: boolean;
   }>(),

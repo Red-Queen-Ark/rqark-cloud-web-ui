@@ -63,7 +63,6 @@ function startEdit() {
   editing.value = true;
   title.value = props.session.title ?? '';
   void nextTick(() => {
-    // preventScroll: the row is already visible, and letting focus scroll the list is itself a visible jump.
     input.value?.focus({ preventScroll: true });
     input.value?.select();
   });
@@ -88,7 +87,7 @@ async function save() {
     return;
   }
   const next = title.value.trim();
-  // An unchanged or emptied title is treated as a cancel, matching the app's other inline edits.
+
   if (!next || props.session.title === next) {
     cancel();
     return;
@@ -100,8 +99,7 @@ async function save() {
       alertStore.addItem({ level: 'error', message: apiError(error, 'chat.renameError') });
       return;
     }
-    // The row cannot write to the session it was handed: the list owns the
-    // array, so the new title is reported and it writes it.
+
     emit('renamed', id, next);
     chatStore.setSessionTitle(id, next);
     cancel();

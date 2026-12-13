@@ -21,12 +21,10 @@ export function useLanguage() {
     document.documentElement.lang = lang.toLowerCase();
   }
 
-  // Initial sync from route
   const routeLang = route.params.lang as string;
   const matchedLang = Object.keys(LANG_MAP).find((key) => routeLang?.startsWith(key)) || 'en';
   syncLocale(LANG_MAP[matchedLang]);
 
-  // React to route param changes (e.g. Topbar language switch)
   watch(
     () => route.params.lang,
     (newLang) => {

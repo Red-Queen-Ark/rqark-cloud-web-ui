@@ -16,7 +16,6 @@ const CONFIRM = '[data-testid="form-modal-box"] .btn-error';
 
 let pinia: Pinia;
 
-// The menu and the dialog are teleported to the body, so they sit outside the wrapper's own tree.
 const dialog = () => document.querySelector('[data-testid="form-modal-box"]');
 const editItem = () => document.querySelector<HTMLElement>(EDIT);
 const deleteItem = () => document.querySelector<HTMLElement>(DELETE);
@@ -25,7 +24,6 @@ function mountMenu(active = false) {
   return mount(SidebarChatSessionMenu, { props: { sessionId: ID, active }, attachTo: document.body, global: { plugins: [i18n, pinia] } });
 }
 
-/** Opens the menu the way a user does; its items only exist while it is open. */
 async function openMenu(wrapper: ReturnType<typeof mountMenu>) {
   await wrapper.get(BUTTON).trigger('click');
   await flushPromises();
@@ -44,7 +42,6 @@ describe('SidebarChatSessionMenu', () => {
   });
 
   it('recolours the trigger when the row it sits on is the open chat', () => {
-    // The open row is filled with `neutral`, so base-content would vanish into it.
     expect(mountMenu().get(BUTTON).classes()).toContain('text-base-content/60');
     expect(mountMenu(true).get(BUTTON).classes()).toContain('text-neutral-content/70');
   });

@@ -35,12 +35,6 @@ function isHttpUrl(value: string): boolean {
   return /^https?:\/\/.+/i.test(value);
 }
 
-/**
- * Saves the backends and points the API client at the new one.
- *
- * The client caches its base URL, so without the reset every later call would
- * still go to the old address.
- */
 async function save(): Promise<void> {
   if (!isHttpUrl(apiBaseUrl.value) || !isHttpUrl(agentApiBaseUrl.value)) {
     alertStore.addItem({ level: 'error', message: t('settings.serverUrlInvalid') });

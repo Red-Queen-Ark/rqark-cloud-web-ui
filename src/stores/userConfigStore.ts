@@ -60,7 +60,6 @@ export const useUserConfigStore = defineStore('userConfigStore', {
     projectOrderSaving: false,
     loaded: false,
   }),
-
   actions: {
     async load(): Promise<void> {
       const { data, error } = await getUserConfig();
@@ -77,7 +76,6 @@ export const useUserConfigStore = defineStore('userConfigStore', {
       }
       this.loaded = true;
     },
-
     async refreshProjectOrder(): Promise<void> {
       if (this.projectOrderSaving) {
         return;
@@ -88,25 +86,20 @@ export const useUserConfigStore = defineStore('userConfigStore', {
       }
       this.projectOrder = parseProjectOrder(data.find((entry) => entry.key === PROJECT_ORDER_CONFIG_KEY)?.value);
     },
-
     async saveTheme(preference: ThemePreference): Promise<void> {
       this.theme = preference;
       await putUserConfigByKey({ path: { key: THEME_CONFIG_KEY }, body: { value: toConfigValue(preference) } });
     },
-
     async saveLanguage(language: string): Promise<void> {
       this.language = language;
       await putUserConfigByKey({ path: { key: LANGUAGE_CONFIG_KEY }, body: { value: toConfigValue(language) } });
     },
-
     async saveEventLog(enabled: boolean): Promise<unknown> {
       return this.saveSwitch(EVENT_LOG_CONFIG_KEY, 'eventLog', enabled);
     },
-
     async saveStateUpdate(enabled: boolean): Promise<unknown> {
       return this.saveSwitch(STATE_UPDATE_CONFIG_KEY, 'stateUpdate', enabled);
     },
-
     async saveSwitch(key: string, field: 'eventLog' | 'stateUpdate', enabled: boolean): Promise<unknown> {
       this[field] = enabled;
       const { error } = await putUserConfigByKey({ path: { key }, body: { value: toConfigValue(enabled) } });
@@ -115,7 +108,6 @@ export const useUserConfigStore = defineStore('userConfigStore', {
       }
       return error;
     },
-
     async saveProjectOrder(order: readonly string[]): Promise<boolean> {
       const previous = this.projectOrder;
       this.projectOrder = [...order];
