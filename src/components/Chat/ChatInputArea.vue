@@ -216,8 +216,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'submit', payload: { content: string; agent: string; provider: string; images: string[]; project: string | null }): void;
   (e: 'project-change', project: string | null): void;
-  /** Every keystroke's text, so the parent can keep a per-session draft. */
-  (e: 'content-change', text: string): void;
+  /** The model the user picked, and every keystroke's text for the draft. */
+  (e: 'provider-change' | 'content-change', value: string): void;
   (e: 'stop'): void;
 }>();
 
@@ -367,6 +367,7 @@ function pickProvider(name: string) {
   closeDropdown();
   providerChosen.value = true;
   selectedProvider.value = name;
+  emit('provider-change', name);
 }
 
 function closeDropdown() {
