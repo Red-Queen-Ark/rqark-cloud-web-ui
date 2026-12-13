@@ -38,6 +38,16 @@ export const useChatStore = defineStore('chatStore', {
      */
     sessionAgents: {} as Record<string, string>,
     /**
+     * The provider, and so the model, each chat was last sent to, keyed by
+     * session id.
+     *
+     * The picker is remounted on every navigation, so a turn sent during this
+     * page load is recorded here to bring it back to the model it used. A
+     * session this page load has not talked to yet comes up on the provider the
+     * cloud stored for it, which the chat socket reads.
+     */
+    sessionProviders: {} as Record<string, string>,
+    /**
      * The unsent composer text each chat is holding, keyed by session id.
      *
      * Kept in the store rather than in the input itself because the page is
@@ -59,10 +69,24 @@ export const useChatStore = defineStore('chatStore', {
       }
       return state.pendingTurn?.sessionId === sessionId ? state.pendingTurn.agent : undefined;
     },
+    /** The provider a chat should come up on, from the last turn or one still in flight. */
+    providerFor: (state) => (sessionId: string | undefined) => {
+      if (!sessionId) {
+        return undefined;
+      }
+      const chosen = state.sessionProviders[sessionId];
+      if (chosen) {
+        return chosen;
+      }
+      return state.pendingTurn?.sessionId === sessionId ? state.pendingTurn.provider : undefined;
+    },
   },
   actions: {
     setSessionAgent(sessionId: string, agent: string) {
       this.sessionAgents[sessionId] = agent;
+    },
+    setSessionProvider(sessionId: string, provider: string) {
+      this.sessionProviders[sessionId] = provider;
     },
     /** Records what is typed in a chat; blank text drops the draft. */
     setDraft(sessionId: string, text: string) {
