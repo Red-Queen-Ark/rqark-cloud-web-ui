@@ -55,9 +55,24 @@ describe('ToolMessage', () => {
     expect(wrapper.get('[data-testid="tool-detail-call_1"]').text()).toBe('"TODO" in ./src');
   });
 
-  it('omits the detail for a tool without a display key', () => {
+  it('summarises a tool without a display key by its primitive arguments', () => {
     const wrapper = mountTool(assistantMessage([{ id: 'call_1', name: 'unknown_tool', arguments: '{"foo":"bar"}' }]));
-    expect(wrapper.find('[data-testid="tool-detail-call_1"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="tool-detail-call_1"]').text()).toBe('[foo=bar]');
+  });
+
+  it('renders the full arguments of a call in the expanded body', () => {
+    const args = JSON.stringify({ path: 'src/a.ts', old_string: 'one', new_string: 'two', extra: 'kept' });
+    const wrapper = mountTool(assistantMessage([{ id: 'call_1', name: 'edit_file', arguments: args }]));
+    const body = wrapper.get('[data-testid="tool-args-body-call_1"]').text();
+    expect(body).toContain('"extra": "kept"');
+    expect(body).toContain('"old_string": "one"');
+  });
+
+  it('shows a long command in full past the summary cut', () => {
+    const command = `echo ${'x'.repeat(200)}`;
+    const wrapper = mountTool(assistantMessage([{ id: 'call_1', name: 'exec', arguments: JSON.stringify({ command }) }]));
+    const body = wrapper.get('[data-testid="tool-args-body-call_1"]').text();
+    expect(body).toContain('x'.repeat(200));
   });
 
   it('omits the detail while the arguments JSON is incomplete', () => {

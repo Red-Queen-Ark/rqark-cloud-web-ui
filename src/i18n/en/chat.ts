@@ -53,6 +53,8 @@ export const chat = {
   thinking: 'Thinking',
   summary: 'Compressed summary',
   toolRunning: 'Running…',
+  toolArguments: 'Arguments',
+  copyArguments: 'Copy',
   showAllLines: 'Show all {count} more lines',
   scrollToBottom: 'Scroll to the latest',
   micConnecting: 'Connecting…',
