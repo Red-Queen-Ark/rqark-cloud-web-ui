@@ -48,6 +48,10 @@ export const useChatStore = defineStore('chatStore', {
      */
     sessionProviders: {} as Record<string, string>,
     /**
+     * The sessions that are answering right now, keyed by session id.
+     */
+    activeSessions: {} as Record<string, boolean>,
+    /**
      * The unsent composer text each chat is holding, keyed by session id.
      *
      * Kept in the store rather than in the input itself because the page is
@@ -87,6 +91,16 @@ export const useChatStore = defineStore('chatStore', {
     },
     setSessionProvider(sessionId: string, provider: string) {
       this.sessionProviders[sessionId] = provider;
+    },
+    /**
+     * Republishes the whole set of running sessions.
+     */
+    setActiveSessions(sessionIds: string[]) {
+      this.activeSessions = Object.fromEntries(sessionIds.map((sessionId) => [sessionId, true]));
+    },
+    /** Whether a session is answering right now. */
+    isSessionActive(sessionId: string | undefined): boolean {
+      return Boolean(sessionId && this.activeSessions[sessionId]);
     },
     /** Records what is typed in a chat; blank text drops the draft. */
     setDraft(sessionId: string, text: string) {

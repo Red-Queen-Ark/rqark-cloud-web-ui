@@ -1,5 +1,6 @@
 export const sessions = {
   untitled: 'Untitled session',
+  running: 'Answering',
   planTitle: 'Plan',
   planTotal: '{total} items',
   planCountCompleted: '{count} completed',

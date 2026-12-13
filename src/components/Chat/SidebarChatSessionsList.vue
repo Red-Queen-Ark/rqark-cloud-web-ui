@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 import { getSessions, type ApiSessionDto } from '@/api';
+import { fetchActiveSessions } from '@/api-client/activeSessions';
 import ChevronRightIcon from '@/components/svg/ChevronRightIcon.vue';
 import PlusIcon from '@/components/svg/PlusIcon.vue';
 import { useApiError } from '@/composables/useApiError';
@@ -103,6 +104,14 @@ async function loadSessions() {
   chatStore.setSessionProjects(sessions.value);
 }
 
+async function loadActiveSessions() {
+  const active = await fetchActiveSessions();
+  if (active === null) {
+    return;
+  }
+  chatStore.setActiveSessions(active);
+}
+
 function handleRenamed(id: string, title: string) {
   const session = sessions.value.find((candidate) => candidate.id === id);
   if (session) {
@@ -119,8 +128,11 @@ function handleDeleted(id: string) {
 }
 
 onMounted(async () => {
-  await Promise.all([loadSessions(), projectStore.load()]);
-  pollTimer = setInterval(loadSessions, POLL_INTERVAL_MS);
+  await Promise.all([loadSessions(), loadActiveSessions(), projectStore.load()]);
+  pollTimer = setInterval(() => {
+    void loadSessions();
+    void loadActiveSessions();
+  }, POLL_INTERVAL_MS);
 });
 
 onUnmounted(() => {

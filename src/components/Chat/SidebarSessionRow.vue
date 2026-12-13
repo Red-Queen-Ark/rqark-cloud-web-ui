@@ -2,6 +2,7 @@
   <li class="group relative min-w-0">
     <template v-if="session.id">
       <RouterLink :to="{ name: 'chat', params: { lang, uuid: session.id } }" :class="{ 'menu-active': active, invisible: editing }" class="flex min-w-0 items-center gap-2 pr-8">
+        <SpinnerIcon v-if="running" class="h-3 w-3 shrink-0 text-info" :title="t('sessions.running')" />
         <span class="min-w-0 truncate">{{ session.title || t('sessions.untitled') }}</span>
       </RouterLink>
 
@@ -27,10 +28,11 @@
 import { putSessionsByUuid, type ApiSessionDto } from '@/api';
 import CheckIcon from '@/components/svg/CheckIcon.vue';
 import CloseIcon from '@/components/svg/CloseIcon.vue';
+import SpinnerIcon from '@/components/svg/SpinnerIcon.vue';
 import { useApiError } from '@/composables/useApiError';
 import { useAlertStore } from '@/stores/alertStore';
 import { useChatStore } from '@/stores/chatStore';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SidebarChatSessionMenu from './SidebarChatSessionMenu.vue';
 
@@ -51,6 +53,8 @@ const editing = ref(false);
 const title = ref('');
 const saving = ref(false);
 const input = ref<HTMLInputElement | null>(null);
+
+const running = computed(() => chatStore.isSessionActive(props.session.id));
 
 function startEdit() {
   if (!props.session.id) {
