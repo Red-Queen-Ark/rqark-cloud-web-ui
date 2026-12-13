@@ -1,12 +1,6 @@
 <template>
   <div v-if="props.message.tool_calls" class="w-full space-y-1">
     <details v-for="tool_call in props.message.tool_calls" :key="tool_call.id" class="collapse collapse-arrow bg-base-200/40 border-base-300/60 rounded-box border" :data-testid="`tool-call-${tool_call.id}`">
-      <!--
-        A native disclosure rather than a hand-rolled toggle: the row is a
-        summary, so it is reachable by keyboard and its body stays in the DOM
-        while closed, which keeps `find`-style assertions and browser search
-        working over a collapsed turn.
-      -->
       <summary class="collapse-title flex min-h-0 items-center gap-2 py-1 ps-2 pe-9 text-xs select-none hover:bg-base-200/70">
         <span class="inline-flex shrink-0 items-center" :data-testid="`tool-status-${tool_call.id}`">
           <span v-if="state(tool_call) === 'running'" class="loading loading-spinner loading-xs text-warning"></span>
@@ -24,7 +18,6 @@
       </summary>
 
       <div class="collapse-content border-base-300/60 border-t px-2 py-2">
-        <!-- The full arguments, so a parameter the summary line cuts can always be read. -->
         <div v-if="argsFor(tool_call)" class="mb-2" :data-testid="`tool-args-${tool_call.id}`">
           <div class="mb-1 flex items-center justify-between gap-2">
             <span class="text-base-content/50 text-xs">{{ t('chat.toolArguments') }}</span>
@@ -36,7 +29,6 @@
           <pre class="scrollbar-thin max-h-72 overflow-auto rounded bg-base-300/40 p-2 font-mono text-xs whitespace-pre-wrap break-words" :data-testid="`tool-args-body-${tool_call.id}`">{{ argsFor(tool_call) }}</pre>
         </div>
 
-        <!-- A diff is the point of an edit call, so it is preferred over the verdict the tool returns. -->
         <template v-if="diffFor(tool_call)">
           <pre
             class="scrollbar-thin max-h-72 overflow-auto font-mono text-xs leading-relaxed"
@@ -77,7 +69,6 @@ const DIFF_CLASS: Record<DiffLine['kind'], string> = {
   meta: 'block text-info/80',
 };
 
-/** Rows of a diff kept before and after the fold, and the length past which folding starts. */
 const DIFF_HEAD = 25;
 const DIFF_TAIL = 5;
 const DIFF_FOLD_LINES = 40;
@@ -109,13 +100,6 @@ function summary(call: ChatToolCall) {
   return summariseTool(call, resultFor(call));
 }
 
-/**
- * The diff of a call, remembered against the arguments it was built from.
- *
- * The row renders on every streaming frame and a diff costs a quadratic table,
- * so building it once per set of arguments is the difference between a fold that
- * is free and one that competes with the answer being typed.
- */
 const diffCache = new Map<string, { arguments: string; diff: DiffLine[] | null }>();
 
 function diffFor(call: ChatToolCall): DiffLine[] | null {
@@ -128,7 +112,6 @@ function diffFor(call: ChatToolCall): DiffLine[] | null {
   return diff;
 }
 
-/** A diff is folded to its first and last rows rather than to head/tail of the whole file. */
 function foldedDiff(call: ChatToolCall): boolean {
   const diff = diffFor(call);
   return diff !== null && diff.length > DIFF_FOLD_LINES && !expanded.has(call.id);
@@ -183,7 +166,6 @@ function showAll(id: string) {
   expanded.add(id);
 }
 
-/** The full arguments of a call, or '' when the call carries none. */
 function argsFor(call: ChatToolCall): string {
   return formatToolArguments(call.function.arguments);
 }

@@ -1,10 +1,4 @@
 <template>
-  <!--
-    The kebab reuses the row-actions menu: the session list lives in a sidebar
-    that scrolls, so a dropdown rendered inside the row would be clipped by the
-    scroller as soon as the session sits near the bottom. The shared menu
-    teleports itself to the body and hangs off the button instead.
-  -->
   <div class="pointer-events-auto">
     <RowActionsMenu :label="t('chat.more')" trigger-test-id="sidebar-chat-session-menu-button" menu-test-id="sidebar-chat-session-menu" :trigger-class="triggerClass">
       <li>
@@ -46,7 +40,6 @@ const { t } = useI18n();
 const alertStore = useAlertStore();
 const apiError = useApiError();
 
-/** The row this button sits on is filled with `neutral`, so base-content would vanish into it. */
 const triggerClass = computed(() =>
   [
     'border-transparent rounded-full opacity-100 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100',

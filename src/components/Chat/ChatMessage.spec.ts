@@ -8,7 +8,6 @@ import ChatMessage from './ChatMessage.vue';
 
 const created_at = '2026-01-01T00:00:00Z';
 
-// The revert dialog is teleported to the body, so it is outside the wrapper's tree.
 const dialog = () => document.querySelector('[data-testid="form-modal-box"]');
 const REVERT = '[data-testid="user-message-revert"]';
 const ANSWER_COPY = '[data-testid="assistant-message-copy"]';
@@ -139,9 +138,6 @@ describe('ChatMessage', () => {
     await wrapper.get(REVERT).trigger('click');
     expect(dialog()).not.toBeNull();
 
-    // A resync after a stop replaces the history wholesale: the row at this
-    // position is a different message now, so the dialog it opened must go with
-    // the old one rather than stay attached to the position.
     await wrapper.setProps({ messages: [user(0, 'one', 'm1'), user(2, 'three', 'm3')] });
 
     expect(dialog()).toBeNull();
@@ -174,8 +170,6 @@ describe('ChatMessage summary', () => {
   });
 
   it('starts a fresh turn after a summary instead of joining the one before it', () => {
-    // An assistant row after a summary with no user row before it cannot belong
-    // to the earlier turn, or the answer would be stitched across the boundary.
     const wrapper = mountMessages([user(0, 'one', 'm1'), assistant(1, 'first'), summary(2, 'folded'), assistant(3, 'second')]);
 
     expect(wrapper.findAllComponents({ name: 'TurnGroup' })).toHaveLength(2);
@@ -216,7 +210,6 @@ describe('ChatMessage streaming turn', () => {
   });
 
   it('opens a turn whose user message has not been echoed yet', () => {
-    // The fold belongs to the entry that is arriving, not to the turn before it.
     const wrapper = mount(ChatMessage, { props: { messages: twoTurns, busy: true, streamingFromSeq: 3 }, global: { plugins: [i18n] } });
     expect(streamingFlags(wrapper)).toEqual([false, true]);
   });

@@ -51,7 +51,6 @@ describe('formatToolDetail', () => {
   });
 
   it('reads an emptied plan as cleared rather than as nothing to say', () => {
-    // An empty list stringifies to '', which a value-empty guard would swallow.
     expect(formatToolDetail('plan_update', { items: [] })).toBe('cleared');
   });
 

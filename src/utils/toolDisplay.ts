@@ -1,13 +1,3 @@
-/**
- * How one tool call is read in the transcript.
- *
- * The summary is built from the call's arguments and, because a tool's return
- * value is often a verdict rather than the interesting part ("Successfully
- * edited src/a.ts"), the corpus is the arguments too: `edit_file` carries the
- * old and new text, so the diff can be rendered without asking the backend for
- * one. The result is only used for counts and for the raw body.
- */
-
 import { formatToolDetail, parseToolArguments } from '@/utils/toolDetail';
 
 export type ToolDetailLevel = 'summary' | 'diff' | 'full';
@@ -15,9 +5,8 @@ export type ToolDetailLevel = 'summary' | 'diff' | 'full';
 export type ToolState = 'running' | 'ok' | 'error';
 
 export interface ToolSummary {
-  /** What the call was aimed at: a path, a command, a pattern. */
   detail: string;
-  /** What it produced, when that is short enough to be a suffix: +12 −3, 84 lines, exit 0. */
+
   meta: string;
 }
 
@@ -30,16 +19,14 @@ export interface DiffLine {
 
 export const TOOL_ERROR_PREFIX = 'Error:';
 
-/** Rows kept before the fold in a clipped result body. */
 export const CLIP_HEAD = 20;
-/** Rows kept after the fold in a clipped result body. */
+
 export const CLIP_TAIL = 5;
 
 const DIFF_CELL_LIMIT = 250_000;
 
 const NO_CONTENT = '(no content)';
 
-/** The lines of a text, ignoring the empty tail a trailing newline leaves behind. */
 function lines(text: string): string[] {
   const split = text.split('\n');
   if (split.length > 0 && split[split.length - 1] === '') {
@@ -48,7 +35,6 @@ function lines(text: string): string[] {
   return split;
 }
 
-/** Counts of the lines a call added and removed, by diffing the argument's two halves. */
 function editCounts(args: Record<string, unknown>): { added: number; removed: number } | null {
   const before = args['old_string'];
   const after = args['new_string'];
@@ -83,12 +69,6 @@ export function toolState(result: ChatToolMessage | undefined): ToolState {
   return result.content.startsWith(TOOL_ERROR_PREFIX) ? 'error' : 'ok';
 }
 
-/**
- * Line diff by longest common subsequence. The two strings of an edit are
- * snippets rather than files, so the quadratic table is bounded and cheap; over
- * the cell limit the answer degrades to "all of the old, then all of the new"
- * rather than freezing the tab on a pathological pair.
- */
 function diffOps(before: string[], after: string[]): DiffOp[] | null {
   if (before.length === 0 && after.length === 0) {
     return [];
@@ -99,7 +79,7 @@ function diffOps(before: string[], after: string[]): DiffOp[] | null {
 
   const rows = before.length;
   const cols = after.length;
-  // widths[i][j] is the length of the LCS of before[i:] and after[j:].
+
   const widths: Uint32Array[] = Array.from({ length: rows + 1 }, () => new Uint32Array(cols + 1));
   for (let i = rows - 1; i >= 0; i -= 1) {
     for (let j = cols - 1; j >= 0; j -= 1) {
@@ -134,7 +114,6 @@ function diffOps(before: string[], after: string[]): DiffOp[] | null {
   return ops;
 }
 
-/** The diff a call performed, or null when the call carries no before/after text. */
 export function buildToolDiff(call: ChatToolCall): DiffLine[] | null {
   const args = parseToolArguments(call.function.arguments);
   if (!args) {
@@ -160,15 +139,13 @@ export function buildToolDiff(call: ChatToolCall): DiffLine[] | null {
     if (typeof body !== 'string') {
       return null;
     }
-    // Nothing was read before the write, so every line is an addition: calling it
-    // a diff of before → after would claim a deletion that never happened.
+
     return [{ kind: 'meta', text: `@@ ${path || 'write_file'} (new content) @@` }, ...lines(body).map((text) => ({ kind: 'add' as const, text }))];
   }
 
   return null;
 }
 
-/** Result body split into the part shown, the part folded away, and the part shown after the fold. */
 export interface ClippedText {
   head: string[];
   tail: string[];
@@ -205,14 +182,6 @@ function grepHits(result: ChatToolMessage | undefined): number {
   return lines(result.content).filter((line) => line.trim() !== '').length;
 }
 
-/**
- * The one line a tool call is given in the transcript.
- *
- * Where the call points comes from `formatToolDetail`, which reads the
- * arguments: they are complete before the tool has run, so a running call
- * already says what it is doing. What it produced is a short suffix, added once
- * there is a result.
- */
 export function summariseTool(call: ChatToolCall, result: ChatToolMessage | undefined): ToolSummary {
   const args = parseToolArguments(call.function.arguments);
   if (!args) {
@@ -254,7 +223,6 @@ function metaFor(name: string, args: Record<string, unknown>, result: ChatToolMe
   }
 }
 
-/** The body to show for a result, with the "no output" placeholder the shell tools use kept literal. */
 export function resultBody(result: ChatToolMessage): string {
   const text = result.content;
   if (!text.trim()) {

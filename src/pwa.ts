@@ -3,8 +3,6 @@ import { isDesktop } from '@/config/runtime';
 
 const UPDATE_CHECK_INTERVAL = 60 * 1000;
 
-// The desktop app is served from the app's own custom protocol, where a
-// service worker cannot be registered.
 if (!isDesktop()) {
   registerSW({
     immediate: true,

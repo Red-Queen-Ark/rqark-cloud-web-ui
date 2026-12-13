@@ -15,7 +15,6 @@ export const memory = {
   autoEventLog: 'Log every turn',
   autoEventLogHint: 'Off: a turn leaves no log row at all, including the facts the agent notes on its own. A fact you asked it to save stays.',
   toggleError: 'Could not change the setting',
-
   back: 'Back to agents',
   detailLoading: 'Loading the memory log',
   detailNotFound: 'No such agent.',
@@ -28,7 +27,6 @@ export const memory = {
   logError: 'Could not load the memory log',
   loadMore: 'Load more',
   loadedAll: 'That is the whole log.',
-
   hits: 'Injected: {count}',
   kindFact: 'Fact',
   kindEvent: 'Event',

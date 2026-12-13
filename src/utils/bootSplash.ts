@@ -1,25 +1,12 @@
-/**
- * Takes the first-paint splash away once the shell has painted.
- *
- * index.html shows it before any script has run, to cover the gap iOS leaves
- * between its own launch image and the first frame the app paints. It is only
- * shown for an installed iOS app; a browser tab never sees it.
- */
 const SPLASH_ID = 'boot-splash';
-/** Fades out rather than vanishing, so the swap is not a flash. */
+
 const FADE_MS = 160;
-/** Short enough to feel instant, long enough that the mark is actually seen. */
+
 const MIN_VISIBLE_MS = 450;
 
 export interface DismissOptions {
-  /** Elements to search, so a test can pass a detached document. */
   doc?: Document;
-  /**
-   * When the splash first painted, on the `performance.now()` clock — the same
-   * clock `main.ts` reads. Mixing it with `Date.now()` made the difference
-   * astronomically large, so the minimum-visible window never applied and the
-   * splash vanished in the first frame.
-   */
+
   shownAt?: number;
 }
 

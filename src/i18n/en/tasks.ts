@@ -67,13 +67,11 @@ export const tasks = {
   actions: 'Actions',
   updated: 'Updated',
   view: 'View',
-
   back: 'Back to tasks',
   backToTask: 'Back to task',
   detailLoading: 'Loading the task',
   detailNotFound: 'No such task.',
   detailNotFoundDesc: 'It does not exist, or it belongs to another account.',
-
   runs: 'Runs',
   runsEmpty: 'No runs yet.',
   runsEmptyDesc: 'A run appears here each time the task fires.',
@@ -95,7 +93,6 @@ export const tasks = {
   pageInfo: '{first}–{last} of {total}',
   previous: 'Previous',
   next: 'Next',
-
   sessionTitle: 'Run transcript',
   sessionNotFound: 'No such session.',
   sessionNotFoundDesc: 'The transcript was removed, or it belongs to another account.',

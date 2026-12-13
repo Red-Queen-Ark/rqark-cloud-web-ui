@@ -1,9 +1,4 @@
 <template>
-  <!--
-    A summary is not part of a turn: it stands where the conversation was
-    compressed, so it keeps its own frame and label instead of folding into the
-    answer around it.
-  -->
   <div data-testid="summary-message" class="border-base-300/70 bg-base-200/30 rounded-box border border-dashed">
     <div data-testid="summary-label" class="text-base-content/50 flex items-center gap-1.5 px-3 pt-2 text-xs font-medium tracking-wide uppercase select-none">
       <span aria-hidden="true">—</span>

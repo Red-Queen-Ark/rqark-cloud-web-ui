@@ -130,13 +130,9 @@ const routes = [
 ];
 
 const router = createRouter({
-  // The desktop app is served from a custom protocol with no server to rewrite
-  // paths, so a reload of a deep link would 404. The hash carries the route
-  // instead.
   history: isDesktop() ? createWebHashHistory() : createWebHistory(),
   routes,
   scrollBehavior() {
-    // always scroll to top
     return { top: 0 };
   },
 });

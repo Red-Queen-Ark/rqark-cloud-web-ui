@@ -89,8 +89,6 @@ describe('TurnGroup', () => {
     const wrapper = mountTurn(entries, START, true);
     const fold = wrapper.get('details');
 
-    // jsdom leaves the disclosure to the browser, so the click is spelled out:
-    // the element shuts, then announces it.
     (fold.element as HTMLDetailsElement).open = false;
     await fold.trigger('toggle');
 
@@ -116,9 +114,6 @@ describe('TurnGroup', () => {
   });
 
   it('keeps the reasoning and the tool calls in the order they arrived', () => {
-    // What actually happens: think, call a tool, think again about the result.
-    // Hoisting both reasoning blocks to the top would claim it thought once,
-    // before it had seen anything.
     const entries = [
       assistant(1, { reasoning_content: 'first thought', tool_calls: [{ id: 'a', type: 'function', function: { name: 'read_file', arguments: '{}' } }] }),
       tool(2, 'a', 'ok'),

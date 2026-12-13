@@ -25,7 +25,7 @@ import type { WorkspaceEntry } from '@/config/workspace';
 defineProps<{
   entries: WorkspaceEntry[];
   activeIndex: number;
-  /** The listbox's accessible name. */
+
   label: string;
 }>();
 
@@ -34,12 +34,10 @@ const emit = defineEmits<{
   hover: [index: number];
 }>();
 
-/** The last segment, with a trailing slash so a directory reads as one. */
 function display(entry: WorkspaceEntry): string {
   return entry.type === 'dir' ? `${entry.name}/` : entry.name;
 }
 
-/** The directory above the entry, shown greyed out to tell same-named files apart. */
 function parent(entry: WorkspaceEntry): string {
   const index = entry.path.lastIndexOf('/');
   return index < 0 ? '' : entry.path.slice(0, index + 1);

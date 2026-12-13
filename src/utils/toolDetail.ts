@@ -41,12 +41,6 @@ function truncate(value: string): string {
   return value.length > DETAIL_MAX_LENGTH ? `${value.slice(0, DETAIL_MAX_LENGTH)}…` : value;
 }
 
-/**
- * A one-line summary of a call's primitive arguments, the shape opencode uses
- * for a tool it has no dedicated formatter for: `[path=src/a.ts, mode=append]`.
- * Nested objects and arrays are left out — the full JSON is still reachable by
- * expanding the call, so the row only has to carry the scalar fields.
- */
 export function primitiveInputSummary(args: Record<string, unknown>, omit: readonly string[] = []): string {
   const parts = Object.entries(args)
     .filter(([key, value]) => !omit.includes(key) && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
@@ -57,11 +51,6 @@ export function primitiveInputSummary(args: Record<string, unknown>, omit: reado
   return truncate(`[${parts.join(', ')}]`);
 }
 
-/**
- * The full arguments of a call, pretty-printed for the expanded body. While the
- * JSON is still streaming the raw text is handed back unchanged, so a call in
- * flight shows what has arrived rather than nothing.
- */
 export function formatToolArguments(raw: string): string {
   const args = parseToolArguments(raw);
   if (!args) {
@@ -93,8 +82,6 @@ export function formatToolDetail(toolName: string, args: Record<string, unknown>
     return '';
   }
 
-  // A plan update is read as its whole list before the empty-string guard below:
-  // an empty list stringifies to '', and "cleared" is exactly what that means.
   if (toolName === 'plan_update' && Array.isArray(value)) {
     return formatPlanUpdateDetail(value);
   }

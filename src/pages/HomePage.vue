@@ -51,11 +51,6 @@ const appName = import.meta.env.VITE_APP_NAME || 'App';
 
 useVisualViewportInsets();
 
-/**
- * The project a `?project=` link asked for, which is how a project's own "new
- * session" entry reaches this page. An id the user does not have resolves to no
- * project rather than to an empty picker.
- */
 const presetProject = computed(() => {
   const id = route.query.project;
   if (typeof id !== 'string' || !id) {
@@ -81,8 +76,6 @@ async function handleSubmit(payload: { content: string; agent: string; provider:
   }
   starting.value = true;
   try {
-    // The project is written on the session at creation, so the first turn
-    // already runs in it: the engine reads the stored value, not the turn.
     const { data, error } = await postSessions({ body: { source: SESSION_SOURCE, project_id: payload.project ?? undefined } });
     if (error || !data?.id) {
       alertStore.addItem({ level: 'error', message: apiError(error, 'home.startError') });
@@ -100,8 +93,7 @@ async function handleSubmit(payload: { content: string; agent: string; provider:
 onMounted(() => {
   restoreDraft();
   chatSocket.load();
-  // The picker above the input needs the list before the first message; a
-  // failure here just leaves it offering only "no project".
+
   void projectStore.load();
 });
 </script>

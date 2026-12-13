@@ -169,13 +169,6 @@ export function taskTriggerLabel(trigger: string | undefined, t: Translate): str
   return trigger ?? '';
 }
 
-/**
- * How long a run took, from its start to its finish.
- *
- * A run that has not finished has no duration to state — reporting the time
- * elapsed so far would be a number that changes under the reader, and it would
- * read as a finished figure. The caller shows the status instead.
- */
 export function formatDuration(run: ApiTaskRunDto): string {
   if (!run.started_at) {
     return '';

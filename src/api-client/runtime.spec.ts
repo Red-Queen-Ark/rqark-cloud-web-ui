@@ -15,7 +15,6 @@ describe('refreshSession', () => {
   });
 
   it('adopts the pair another tab already rotated instead of spending its own', async () => {
-    // This tab still holds the token the other tab has since burned.
     useAuthStore().setTokens('old-access', 'spent-refresh');
     writeTokenPair({ accessToken: 'new-access', refreshToken: 'new-refresh' });
 

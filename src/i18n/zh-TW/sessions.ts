@@ -1,5 +1,6 @@
 export const sessions = {
   untitled: '未命名 Session',
+  running: '回答中',
   planTitle: '計劃',
   planTotal: '共 {total} 項',
   planCountCompleted: '已完成 {count}',

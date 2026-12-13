@@ -29,7 +29,7 @@ describe('ProjectFormModal', () => {
     await flushPromises();
 
     expect(workspace.listWorkspace).toHaveBeenCalledWith('');
-    // Only folders are offered: a file cannot be a project.
+
     expect(wrapper.find('[data-testid="project-folder-acme"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="project-folder-notes.txt"]').exists()).toBe(false);
   });

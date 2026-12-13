@@ -198,16 +198,16 @@ import UserIcon from '@/components/svg/UserIcon.vue';
 
 const props = defineProps<{
   agents: string[];
-  /** The agent this chat was last sent to, when it is still on offer. */
+
   initialAgent?: string;
-  /** The provider this chat was last sent to with, when it is still on offer. */
+
   initialProvider?: string;
-  /** The agent stored as the default for this app's session source, when one resolves. */
+
   defaultAgent?: string;
   providers: ApiProviderSummaryDto[];
-  /** The projects the picker offers; the list itself is owned by the sidebar. */
+
   projects?: ApiProjectDto[];
-  /** The project this chat works in, or null when it works at the volume root. */
+
   project?: string | null;
   status?: ChatStatus;
   streaming?: boolean;
@@ -216,7 +216,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'submit', payload: { content: string; agent: string; provider: string; images: string[]; project: string | null }): void;
   (e: 'project-change', project: string | null): void;
-  /** The model the user picked, and every keystroke's text for the draft. */
+
   (e: 'provider-change' | 'content-change', value: string): void;
   (e: 'stop'): void;
 }>();
@@ -232,7 +232,7 @@ const inputRef = ref<HTMLDivElement | null>(null);
 const imageInputRef = ref<HTMLInputElement | null>(null);
 const cameraInputRef = ref<HTMLInputElement | null>(null);
 const hasContent = ref(false);
-/** An attachment keeps its tile from the moment it is picked, so a slow read shows progress. */
+
 interface Attachment {
   id: number;
   name: string;
@@ -246,12 +246,12 @@ const dragging = ref(false);
 const readyImages = computed(() => images.value.filter((image) => image.status === 'ready'));
 const canSend = computed(() => hasContent.value || readyImages.value.length > 0);
 const selectedAgent = ref('');
-/** The project the next turn runs in; '' is no project, which the session stores as null. */
+
 const selectedProject = ref('');
 const selectedProvider = ref('');
-/** Set once the user picks an agent by hand; see the agents watcher below. */
+
 const agentChosen = ref(false);
-/** Set once the user picks a provider by hand; see the providers watcher below. */
+
 const providerChosen = ref(false);
 
 const { sops, load: loadSops } = useSopList();
@@ -259,10 +259,6 @@ const { skills, load: loadSkills } = useSkillList();
 watch(sops, () => refreshSlash());
 watch(skills, () => refreshSlash());
 
-// The streaming path lets the server frame the utterance with its own VAD and hands
-// back a transcript per utterance while the mic stays open. Browsers that cannot run an
-// audio worklet fall back to recording one clip and uploading it. A server with the
-// speech routes switched off offers neither.
 const speech = useSpeechAvailability();
 void speech.load();
 const micStreams = canStream();
@@ -273,11 +269,6 @@ const micErrorKey = computed(() => (micStreams ? voice.errorKey.value : recorder
 const isRecording = computed(() => (micStreams ? voice.isListening.value : recorder.isRecording.value));
 const isTranscribing = computed(() => (micStreams ? voice.isBusy.value : recorder.isTranscribing.value));
 
-/**
- * Microphone trouble is reported where every other failure is reported: the alert stack
- * in the app shell. The key is cleared once it has been shown so the same message can be
- * raised again on a later attempt.
- */
 const WARNING_MIC_KEYS = new Set(['chat.micEmpty', 'chat.voiceNoWakeWord', 'chat.voiceWakeTimeout']);
 watch(
   micErrorKey,
@@ -328,17 +319,15 @@ function toggleVoice() {
 function toggleRecording() {
   void (micStreams ? voice.toggle() : recorder.toggle());
 }
-/** The panel's rows; empty while it is closed, which is what hides it. */
+
 const slashEntries = ref<SlashEntry[]>([]);
 const slashIndex = ref(0);
-/** True between compositionstart and compositionend, i.e. while an IME is composing. */
+
 const composing = ref(false);
 
 watch(
   () => [props.agents, props.defaultAgent, props.initialAgent] as const,
   ([agents, defaultAgent, initialAgent]) => {
-    // A hand-made choice outranks the stored default: the two arrive on separate
-    // requests, so the default can land after the user has already picked one.
     if (agentChosen.value && agents.includes(selectedAgent.value)) {
       return;
     }
@@ -348,7 +337,6 @@ watch(
   { immediate: true },
 );
 
-/** The first of `names` that the picker can actually offer, or undefined. */
 function firstOnOffer(agents: string[], name?: string): string | undefined {
   return name && agents.includes(name) ? name : undefined;
 }
@@ -388,11 +376,6 @@ const projectTitle = computed(() => {
   return project?.project_path ? projectPathLabel(project.project_path) : t('chat.noProjectHint');
 });
 
-/**
- * The project is a property of the session, not of a turn: the caller writes it
- * to the session, and the engine picks it up on the next turn. Nothing here
- * reloads the chat, so the picker must not pretend the directory changed.
- */
 function chooseProject(id: string) {
   selectedProject.value = id;
   emit('project-change', id || null);
@@ -401,8 +384,6 @@ function chooseProject(id: string) {
 watch(
   () => props.project,
   (project) => {
-    // An empty picker is not a choice: it means the session's project has not
-    // been read yet, and clearing the control then would lose the user's pick.
     if (project !== undefined) {
       selectedProject.value = project ?? '';
     }
@@ -413,26 +394,19 @@ watch(
 watch(
   () => props.projects,
   (projects) => {
-    // A project removed elsewhere stops being offered; the session keeps the id
-    // until the cloud detaches it, so fall back to "no project" rather than
-    // leaving the select on a value it no longer lists.
     if (selectedProject.value && !(projects ?? []).some((project) => project.id === selectedProject.value)) {
       selectedProject.value = '';
     }
   },
 );
 
-// The rows belong to the project they were listed from; switching projects
-// leaves them pointing at a tree the next turn will not run in.
 watch(selectedProject, () => closeMention());
 
 watch(
   () => [props.providers, props.initialProvider] as const,
   ([providers, initialProvider]) => {
     const names = providers.map((p) => providerDisplayName(p));
-    // A hand-made choice outranks the stored one, the same way an agent choice
-    // does: the stored provider arrives on a separate request and can land after
-    // the user has already picked one.
+
     if (providerChosen.value && names.includes(selectedProvider.value)) {
       return;
     }
@@ -454,11 +428,6 @@ function readText(el: HTMLElement | null): string {
   return rawText(el).trim();
 }
 
-/**
- * The text a slash panel would look at, or null when the editor cannot name a
- * command: only a single line that opens with `/` and carries no whitespace
- * qualifies, so `/clear` opens the panel and `/clear the log` does not.
- */
 function slashQuery(): string | null {
   const el = inputRef.value;
   if (!el) {
@@ -481,8 +450,7 @@ function refreshSlash() {
 
   const entries = buildSlashEntries(query, sops.value, (key) => t(key), skills.value);
   slashEntries.value = entries;
-  // The highlight stays where it is while the list still has that row, so a
-  // character that narrows the list does not also move the choice.
+
   slashIndex.value = Math.min(slashIndex.value, Math.max(0, entries.length - 1));
 }
 
@@ -491,11 +459,6 @@ function closeSlash() {
   slashIndex.value = 0;
 }
 
-/**
- * Completes the highlighted row: the editor is replaced with `/<name> ` and the
- * caret put after it. The turn is not sent — a SOP takes arguments, so the user
- * is given the space to type them.
- */
 function completeSlash(index: number) {
   const entry = slashEntries.value[index];
   if (!entry || !inputRef.value) {
@@ -524,18 +487,16 @@ function moveSlash(delta: number) {
   slashIndex.value = (slashIndex.value + delta + count) % count;
 }
 
-/** Rows in the `@` panel; empty while it is closed, which is what hides it. */
 const fileEntries = ref<WorkspaceEntry[]>([]);
 const fileIndex = ref(0);
-/** The live `@` token, kept so completing it knows how much text to replace. */
+
 let mention: MentionQuery | null = null;
 let mentionTimer: ReturnType<typeof setTimeout> | undefined;
-/** Bumped on every request so a slow answer cannot overwrite a newer one. */
+
 let mentionRequest = 0;
 const MENTION_DEBOUNCE_MS = 120;
 const MENTION_LIMIT = 50;
 
-/** The editor's text from the start up to the caret, or null when it has no caret. */
 function textBeforeCaret(): string | null {
   const el = inputRef.value;
   const selection = window.getSelection();
@@ -552,7 +513,6 @@ function textBeforeCaret(): string | null {
   return fragmentText(before.cloneContents());
 }
 
-/** Flattens a fragment the way `innerText` would, counting line breaks. */
 function fragmentText(fragment: DocumentFragment): string {
   let text = '';
   const walk = (node: Node) => {
@@ -602,7 +562,6 @@ async function loadMention(query: string) {
   }
 }
 
-/** Re-reads the `@` token under the caret and schedules the matching rows. */
 function refreshMention() {
   if (composing.value || slashEntries.value.length > 0) {
     closeMention();
@@ -625,11 +584,6 @@ function refreshMention() {
   }, MENTION_DEBOUNCE_MS);
 }
 
-/**
- * Replaces the live `@token` with `@<path>` and the caret after it. A directory
- * gets a trailing slash and keeps the panel open, so the next segment can be
- * typed; a file gets a space because the mention is finished.
- */
 function completeMention(index: number) {
   const entry = fileEntries.value[index];
   const el = inputRef.value;
@@ -643,7 +597,7 @@ function completeMention(index: number) {
   const text = rawText(el);
   const start = mention.start;
   const end = start + 1 + mention.query.length;
-  // The token always sits before the caret, so the caret offset is past `end`.
+
   const next = text.slice(0, start) + replacement + text.slice(end);
   const caret = start + replacement.length;
   el.textContent = next;
@@ -656,7 +610,6 @@ function completeMention(index: number) {
   }
 }
 
-/** Puts a collapsed caret at `offset` in an editor holding a single text node. */
 function placeCaret(el: HTMLElement, offset: number) {
   const range = document.createRange();
   const node = el.firstChild;
@@ -751,19 +704,12 @@ function handleKeydown(e: KeyboardEvent) {
     }
   }
 
-  // On a touch keyboard Enter is the only newline key there is, so it breaks the
-  // line and the send button sends; a hardware keyboard keeps Enter as send.
   if (e.key === 'Enter' && !e.shiftKey && !isTouchPrimaryInput()) {
     e.preventDefault();
     submit();
   }
 }
 
-/**
- * The paste runs through the editing pipeline instead of splicing nodes in by hand:
- * the browser only records an edit it made itself on the undo stack, so a hand-built
- * fragment stays behind after Ctrl+Z.
- */
 function handlePaste(e: ClipboardEvent) {
   const pasted = clipboardImages(e.clipboardData ?? null);
   if (pasted.length > 0) {
@@ -780,7 +726,6 @@ function handlePaste(e: ClipboardEvent) {
   handleInput();
 }
 
-/** The pasted text as markup: escaped, with a `<br>` where a line ends, as a typed Enter leaves it. */
 function pastedHtml(text: string): string {
   const escaped = text.replace(/\r\n?/g, '\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return escaped.split('\n').join('<br>');
@@ -816,15 +761,6 @@ function submitTranscript(text: string) {
   clear();
 }
 
-// The wire format is the same base64 data URI the terminal client sends, so the
-// server only has to check the declared type and the size before forwarding it.
-// The limits themselves live beside the helpers that enforce them.
-
-/**
- * Takes files into the strip. Each one gets a tile straight away, so a photo
- * that is still decoding shows a spinner where it will appear. The in-flight
- * loads are returned so a caller can wait for them.
- */
 function addFiles(files: File[]): Promise<void>[] {
   const loads: Promise<void>[] = [];
   for (const file of files) {
@@ -842,16 +778,10 @@ function addFiles(files: File[]): Promise<void>[] {
   return loads;
 }
 
-/** The live proxy behind a tile: writing to the object we pushed would not notify the view. */
 function tileOf(id: number): Attachment | undefined {
   return images.value.find((image) => image.id === id);
 }
 
-/**
- * Shrinks the photo, then fills in its tile. A failure leaves the tile in place
- * behind a retry button: re-reading the same file is what a user would do next,
- * and the file is still held.
- */
 async function loadAttachment(id: number) {
   const tile = tileOf(id);
   if (!tile) {
@@ -892,14 +822,11 @@ function retryImage(index: number) {
 
 async function pickImages(event: Event) {
   const input = event.target as HTMLInputElement;
-  // Every read is kicked off here, synchronously: iOS revokes a File reference
-  // as soon as the change handler yields, so waiting between two of them fails.
+
   const loads = addFiles(Array.from(input.files ?? []));
   try {
     await Promise.allSettled(loads);
   } finally {
-    // Only now: clearing the input releases the File objects, and Safari revokes
-    // them on the spot, so doing it up front makes every read fail.
     input.value = '';
   }
 }
@@ -913,8 +840,6 @@ function onDragOver(event: DragEvent) {
 }
 
 function onDragLeave(event: DragEvent) {
-  // dragleave also fires when the pointer crosses onto a child, so only a
-  // pointer that has left the whole area counts.
   const container = event.currentTarget as HTMLElement | null;
   if (container && event.relatedTarget instanceof Node && container.contains(event.relatedTarget)) {
     return;
@@ -952,7 +877,6 @@ function clear() {
   closeMention();
 }
 
-/** Restores a draft: text only, and no panel left half-open on it. */
 function setText(text: string) {
   const el = inputRef.value;
   if (!el) {
@@ -969,8 +893,6 @@ function getText(): string {
 }
 
 onMounted(() => {
-  // Read once, in the background: a deployment without the data cloud answers
-  // nothing and the panel keeps offering only the built-in commands.
   void loadSops();
   void loadSkills();
 });

@@ -1,6 +1,5 @@
 <template>
   <div id="auth-panel" class="bg-base-300 flex h-full overflow-y-auto">
-    <!-- Desktop left promo -->
     <div class="border-base-300 relative hidden overflow-hidden border-r lg:flex lg:flex-2">
       <div class="absolute inset-0 opacity-10" :style="gridStyleContent"></div>
       <div class="pointer-events-none absolute right-0 top-0 h-full w-full opacity-25" :style="radialGradientCenter"></div>
@@ -15,11 +14,9 @@
       </div>
     </div>
 
-    <!-- Right side form -->
     <div class="relative flex flex-1 items-center justify-center p-8">
-      <!-- Mobile grid background -->
       <div class="absolute inset-0 z-0 opacity-10 lg:hidden" :style="gridStyleContent"></div>
-      <!-- Mobile gradient accent -->
+
       <div class="pointer-events-none absolute right-0 top-0 h-full w-full opacity-25 lg:hidden" :style="radialGradient"></div>
 
       <div class="relative z-10 w-full max-w-sm">

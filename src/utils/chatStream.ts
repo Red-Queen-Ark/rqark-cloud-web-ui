@@ -52,8 +52,6 @@ function applyChunk(stream: ChatStream, agentId: string, chunk: ChatChunk): Chat
     case 'error':
       return stream;
     default:
-      // A chunk type this build does not know yet must not wipe the stream: an
-      // undefined return would replace it and every later frame would throw.
       return stream;
   }
 }
@@ -89,12 +87,6 @@ function finalizeAssistant(stream: ChatStream, agentId: string, message: ChatAss
   return { messages: [...stream.messages, messageEntry(stream.messages.length, message)], drafts };
 }
 
-/**
- * The engine's final message replaces the draft, and it carries the answer and
- * the tool calls but usually not the reasoning it streamed on the way there.
- * Keeping the draft's reasoning when the final message has none is what stops a
- * finished turn from losing the explanation it had a moment ago.
- */
 function withStreamedReasoning(draft: ChatAssistantMessage, message: ChatAssistantMessage): ChatAssistantMessage {
   if (message.reasoning_content || !draft.reasoning_content) {
     return message;

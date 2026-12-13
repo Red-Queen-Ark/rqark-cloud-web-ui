@@ -26,9 +26,6 @@ export class StreamResampler {
       this.position += this.ratio;
     }
 
-    // The read position may overshoot the end of the buffer, and that overshoot is the
-    // head start of the next chunk: dropping it would restart every chunk a hair early
-    // and quietly stretch the stream.
     const consumed = Math.min(Math.floor(this.position), this.pending.length);
     if (consumed > 0) {
       this.pending = this.pending.subarray(consumed);

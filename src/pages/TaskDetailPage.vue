@@ -1,7 +1,5 @@
 <template>
   <div data-testid="task-detail-page" class="flex max-h-[calc(100dvh-6.5rem)] min-h-0 flex-col gap-4">
-    <!-- The back action sits to the left of the heading on every detail page, so
-         the way out of one is always in the same place. -->
     <div class="flex shrink-0 flex-wrap items-start gap-2">
       <RouterLink id="task-detail-back-btn" class="btn btn-ghost btn-sm" :to="{ name: 'tasks', params: { lang } }">
         <ArrowLeftIcon class="h-4 w-4" />
@@ -227,8 +225,6 @@ async function loadRuns() {
     return;
   }
 
-  // The endpoint answers { items, total, limit, offset }. The page keeps its own
-  // window so a paging click does not have to re-read the envelope.
   runs.value = (data.items ?? []) as ApiTaskRunDto[];
   total.value = data.total ?? 0;
 }

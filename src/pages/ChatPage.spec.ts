@@ -68,8 +68,6 @@ async function mountChat(path: string) {
 
 describe('ChatPage', () => {
   beforeEach(() => {
-    // The mock is shared, so a call recorded by one test would otherwise be read
-    // as the call of the next one.
     vi.clearAllMocks();
     socket.agentsValue = [{ id: 'agent-1', name: 'researcher' }];
     socket.send.mockImplementation((...args: unknown[]) => (args[3] as (() => void) | undefined)?.());
@@ -96,8 +94,6 @@ describe('ChatPage', () => {
 
     await router.push('/en/chat/session-b');
 
-    // The page is reused for the new route, so a one-off read of the param would
-    // keep the previous session open.
     expect(toValue(socket.sessionId)).toBe('session-b');
   });
 
@@ -220,8 +216,6 @@ describe('ChatPage', () => {
 
     const { wrapper } = await mountChat('/en/chat/session-a');
 
-    // The home page picks the agent, then hands the turn over to a page that
-    // never saw it; the picker must not fall back to the first agent there.
     expect(wrapper.get('[data-testid="chat-agent-select"]').attributes('data-value')).toBe('writer');
   });
 
@@ -234,8 +228,6 @@ describe('ChatPage', () => {
 
     const { wrapper } = await mountChat('/en/chat/session-a');
 
-    // The model picked on the home page has to survive the hand-off: the new
-    // session stores no provider yet, so the picker must not fall to the first.
     expect(wrapper.get('[data-testid="chat-provider-select"]').attributes('data-value')).toBe('anthropic');
   });
 
@@ -298,7 +290,7 @@ describe('ChatPage', () => {
 
     expect(api.putSessionsByUuid).toHaveBeenCalledWith({ path: { uuid: 'session-1' }, body: { project_id: 'p1' } });
     expect(chatStore.sessionProjects['session-1']).toBe('p1');
-    // Nothing is sent: the engine reads the stored value when it builds the next turn.
+
     expect(socket.send).not.toHaveBeenCalled();
   });
 

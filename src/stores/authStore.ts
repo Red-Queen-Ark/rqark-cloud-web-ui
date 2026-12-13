@@ -4,25 +4,20 @@ import type { ApiChangePasswordRequest, ApiUpdateMeRequest } from '@/api';
 import { defineStore } from 'pinia';
 import { clearTokenPair, readTokenPair, writeTokenPair } from '@/utils/authSession';
 
-/** The outcome of an action that can be rejected by the backend. */
 export interface AuthResult {
   ok: boolean;
-  /** The parsed error body (or transport error) when `ok` is false. */
+
   error?: unknown;
 }
 
 export const useAuthStore = defineStore('authStore', {
   state: () =>
     ({
-      // The pair lives in a dedicated key shared by every tab, so it survives
-      // reloads and lets other tabs adopt a rotation instead of replaying a
-      // spent refresh token.
       accessToken: readTokenPair()?.accessToken,
       refreshToken: readTokenPair()?.refreshToken,
       user: undefined,
       initialized: false,
     }) as TAuth,
-
   getters: {
     isAuthenticated: (state): boolean => Boolean(state.accessToken),
     displayName: (state): string => state.user?.display_name || state.user?.username || '',
@@ -33,7 +28,6 @@ export const useAuthStore = defineStore('authStore', {
       this.refreshToken = refreshToken;
       writeTokenPair({ accessToken, refreshToken });
     },
-    /** Adopts a pair another tab already rotated (already persisted there). */
     adoptTokens(pair: { accessToken: string; refreshToken: string }): void {
       this.accessToken = pair.accessToken;
       this.refreshToken = pair.refreshToken;
@@ -44,7 +38,6 @@ export const useAuthStore = defineStore('authStore', {
       this.user = undefined;
       clearTokenPair();
     },
-    /** Loads the account behind the access token into the store. */
     async fetchMe(): Promise<ApiUserDto | undefined> {
       const { data, error } = await getUsersMe();
       if (error || !data) {
@@ -53,17 +46,6 @@ export const useAuthStore = defineStore('authStore', {
       this.user = data;
       return data;
     },
-    /**
-     * Restores a persisted session once per page load. The access token may be
-     * expired: the request interceptor rotates the pair and retries, so a
-     * successful call is proof the session is still usable.
-     *
-     * Only a rejection from the backend ends the session. A backend that cannot
-     * be reached says nothing about the pair, and clearing it there would log
-     * the user out over every network blip — including the first request of a
-     * cold start, which the desktop app makes while its settings are still
-     * loading.
-     */
     async restoreSession(): Promise<boolean> {
       if (this.initialized) {
         return this.isAuthenticated;
@@ -75,8 +57,7 @@ export const useAuthStore = defineStore('authStore', {
 
       this.initialized = true;
       const { data, response } = await getUsersMe();
-      // A body that is not a user is a misrouted answer (an asset server
-      // handing back index.html), not a session.
+
       if (data?.id) {
         this.user = data;
         return true;

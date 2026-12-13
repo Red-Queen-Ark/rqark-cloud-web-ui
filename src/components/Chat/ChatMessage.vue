@@ -25,9 +25,9 @@ const { t } = useI18n();
 const props = defineProps<{
   messages: ChatHistoryEntry[];
   busy?: boolean;
-  /** The session's history is still being read; the transcript is held back until it lands. */
+
   loading?: boolean;
-  /** The seq the turn being written starts at; null while that turn is still unsent, undefined when the socket names none. */
+
   streamingFromSeq?: number | null;
 }>();
 
@@ -39,16 +39,10 @@ type SummaryEntry = Extract<ChatHistoryEntry, { role: 'summary' }>;
 interface Turn {
   key: string;
   user?: UserEntry;
-  /** Assistant and tool entries, in arrival order. */
+
   entries: ChatHistoryEntry[];
 }
 
-/**
- * One row of the transcript: a turn, or a summary standing between turns.
- *
- * A summary is a boundary rather than part of a turn, so it gets a row of its
- * own and the entries after it open a new turn.
- */
 interface Block {
   key: string;
   turn?: Turn;
@@ -71,8 +65,6 @@ const blocks = computed<Block[]>(() => {
       continue;
     }
     if (entry.role !== 'assistant' && entry.role !== 'tool') {
-      // A system row is not part of a turn; it is left out here just as it was
-      // before turns were grouped.
       continue;
     }
     if (!current) {
@@ -100,8 +92,6 @@ const toolResult = computed<Record<string, ChatToolMessage>>(() => {
 });
 
 function revertible(message: ChatHistoryEntry): boolean {
-  // Reverting trims the session back to before the message, so the opening turn
-  // would wipe the whole chat; only a later user turn may be reverted.
   return message.role === 'user' && message !== openingTurn.value && Boolean(message.data.id);
 }
 

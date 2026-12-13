@@ -83,12 +83,6 @@ function filenameFrom(header: string | null, fallback: string): string {
   return plain ? plain[1] : fallback;
 }
 
-/**
- * Fetches a skill's archive exactly as it was uploaded.
- *
- * The marketplace never unpacks it, so what comes back is the same zip an admin
- * pushed, ready to be stored somewhere else and uploaded again.
- */
 export async function downloadSkillArchive(name: string): Promise<SkillDownload> {
   const response = await fetchWithAuth(`${apiBaseUrl()}/skills/${encodeURIComponent(name)}/download`);
   if (!response.ok) {

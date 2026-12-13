@@ -1,8 +1,5 @@
 <template>
   <div data-testid="task-session-page" class="space-y-4">
-    <!-- A transcript carries a long heading and a longer subtitle, so the way back
-         sits on its own row above them rather than squeezing them into the space
-         it leaves. -->
     <div class="space-y-2">
       <RouterLink id="task-session-back-btn" class="btn btn-ghost btn-sm" :to="{ name: 'taskDetail', params: { lang, uuid } }">
         <ArrowLeftIcon class="h-4 w-4" />
@@ -91,8 +88,6 @@ async function load() {
   loading.value = true;
   notFound.value = false;
 
-  // The task is read for the heading and the back link; the transcript needs the
-  // session and its messages, which are two endpoints by design.
   const [taskResult, sessionResult, messagesResult] = await Promise.all([
     getTasksByUuid({ path: { uuid: uuid.value } }),
     getSessionsByUuid({ path: { uuid: sessionId.value } }),
@@ -121,9 +116,6 @@ async function load() {
     return;
   }
 
-  // Each message is stored as the JSON the engine wrote, which is what the chat
-  // components read: a run's transcript is drawn with the same components a live
-  // chat uses, so the two cannot drift apart.
   messages.value = messagesResult.data as unknown as ChatHistoryEntry[];
 }
 

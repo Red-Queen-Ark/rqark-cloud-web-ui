@@ -12,7 +12,7 @@ vi.mock('@/api', () => ({ getSessions: vi.fn(), getProjects: vi.fn() }));
 
 const latest = { id: 'session-latest', title: 'Latest chat', created_at: '2026-04-05T06:07:08Z', updated_at: '2026-04-08T09:10:11Z' };
 const older = { id: 'session-older', title: 'Older chat', created_at: '2026-04-04T06:07:08Z', updated_at: '2026-04-05T06:07:08Z' };
-// Started by the app before the user named it, so it carries no title.
+
 const untitled = { id: 'session-untitled', title: '', created_at: '2026-04-06T06:07:08Z', updated_at: '2026-04-06T06:07:08Z' };
 
 const Blank = defineComponent({ template: '<div />' });
@@ -58,8 +58,6 @@ describe('SidebarChatSessionsList', () => {
 
     const wrapper = await mountList();
 
-    // The shared create action sits above both groups; Chat lists only the
-    // sessions that belong to no project, and one with no title says so.
     expect(wrapper.findAll(`${SESSIONS} a`).map((link) => link.text())).toEqual(['Latest chat', 'Untitled session', 'Older chat']);
   });
 
@@ -70,7 +68,7 @@ describe('SidebarChatSessionsList', () => {
 
     const create = wrapper.get('[data-testid="sidebar-chat-new"]');
     expect(create.text()).toBe('New session');
-    // The plus icon marks it as an add action, and it is not inside Chat.
+
     expect(create.find('svg').exists()).toBe(true);
     expect(wrapper.find(`${SESSIONS} [data-testid="sidebar-chat-new"]`).exists()).toBe(false);
   });
@@ -126,7 +124,7 @@ describe('SidebarChatSessionsList', () => {
 
     const inProject = wrapper.findAll('[data-testid="sidebar-project-sessions-p1"] a');
     expect(inProject.map((link) => link.text())).toEqual(['Latest chat']);
-    // Chat keeps its own sessions, and the project's session is not repeated there.
+
     expect(wrapper.findAll(`${SESSIONS} a`).map((link) => link.text())).toEqual(['Older chat']);
   });
 
@@ -140,7 +138,7 @@ describe('SidebarChatSessionsList', () => {
 
     const empty = wrapper.get('[data-testid="sidebar-project-empty-p1"]');
     expect(empty.text()).toBe('No session yet');
-    // The shared New session is the only create action, so the project does not repeat it.
+
     expect(wrapper.find('[data-testid="sidebar-project-sessions-p1"] a').exists()).toBe(false);
   });
 
@@ -163,13 +161,11 @@ describe('SidebarChatSessionsList', () => {
 
     const wrapper = await mountList();
 
-    // Chat is what people came for: the unfamiliar group must not push it down.
     expect(wrapper.find('[data-testid="sidebar-project-list"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="sidebar-chat-session-list"]').exists()).toBe(true);
 
     await wrapper.get('[data-testid="sidebar-projects-toggle"]').trigger('click');
 
-    // The project rows appear, and each one is still shut.
     expect(wrapper.find('[data-testid="sidebar-project-p1"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="sidebar-project-sessions-p1"]').exists()).toBe(false);
   });
@@ -180,7 +176,6 @@ describe('SidebarChatSessionsList', () => {
 
     const wrapper = await mountList(`/en/chat/${latest.id}`);
 
-    // A reload onto a chat shows where that chat lives, without a click.
     expect(wrapper.find('[data-testid="sidebar-project-sessions-p1"]').exists()).toBe(true);
   });
 
@@ -201,7 +196,6 @@ describe('SidebarChatSessionsList', () => {
     await wrapper.get('[data-testid="sidebar-project-toggle-p1"]').trigger('click');
     expect(wrapper.find('[data-testid="sidebar-project-sessions-p1"]').exists()).toBe(false);
 
-    // The poll republishes the list; that is not a reason to undo the close.
     await vi.advanceTimersByTimeAsync(5000);
     await flushPromises();
 

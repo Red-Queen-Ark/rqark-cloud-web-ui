@@ -3,21 +3,16 @@ import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import RowActionsMenu from './RowActionsMenu.vue';
 
-// A menu left open listens on the document, and the next test's keypress would
-// reach a component whose teleport target has already been wiped.
 enableAutoUnmount(afterEach);
 
 const BUTTON = '[data-testid="row-actions-button"]';
 const MENU = '[data-testid="row-actions-menu"]';
 
-/** The menu is teleported to the body, so it is outside the wrapper's own tree. */
 const menu = () => document.querySelector(MENU) as HTMLElement | null;
 
 function mountMenu(label?: string) {
   return mount(RowActionsMenu, {
     props: { label },
-    // Attached, because Escape hands the focus back to the button: a detached
-    // element cannot take it.
     attachTo: document.body,
     slots: { default: '<li><button data-testid="row-action-edit">Edit</button></li><li><button class="text-error" data-testid="row-action-delete">Delete</button></li>' },
     global: { plugins: [i18n] },
@@ -43,7 +38,7 @@ describe('RowActionsMenu', () => {
 
     const panel = menu();
     expect(panel).not.toBeNull();
-    // Teleported and fixed: the pinned column and the scroller cannot clip it.
+
     expect(panel?.parentElement).toBe(document.body);
     expect(panel?.className).toContain('fixed');
     expect(wrapper.get(BUTTON).attributes('aria-expanded')).toBe('true');
@@ -92,8 +87,6 @@ describe('RowActionsMenu', () => {
     const wrapper = mountMenu();
     await wrapper.get(BUTTON).trigger('click');
 
-    // The button moves with the list it sits in, so the menu anchored to where it
-    // used to be would point at the wrong row.
     const button = wrapper.get(BUTTON).element as HTMLElement;
     const rect = button.getBoundingClientRect();
     button.getBoundingClientRect = () => ({ ...rect, top: rect.top - 40, y: rect.y - 40, toJSON: () => ({}) }) as DOMRect;
@@ -108,8 +101,6 @@ describe('RowActionsMenu', () => {
     const wrapper = mountMenu();
     await wrapper.get(BUTTON).trigger('click');
 
-    // The chat history filling in behind the sidebar moves nothing the menu is
-    // anchored to, so closing here would put the menu away for no reason.
     window.dispatchEvent(new Event('scroll'));
     await wrapper.vm.$nextTick();
 

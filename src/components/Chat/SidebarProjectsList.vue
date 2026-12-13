@@ -118,13 +118,8 @@ const apiError = useApiError();
 const projectStore = useProjectStore();
 const userConfigStore = useUserConfigStore();
 
-/**
- * Both levels start closed. Chat is what people came for: an unfamiliar section
- * that has already pushed their sessions down, and then a list of folders opened
- * under it, is a worse first impression than two clicks.
- */
 const expanded = ref(false);
-/** The projects the user opened. Nothing is open until it is asked for. */
+
 const open = ref<Record<string, boolean>>({});
 
 const projects = computed(() => projectStore.sorted);
@@ -221,16 +216,11 @@ function isActive(session: ApiSessionDto): boolean {
   return Boolean(session.id) && session.id === props.activeSessionId;
 }
 
-/** The project the open chat belongs to, or null when it belongs to none. */
 const activeProjectId = computed(() => {
   const session = props.sessions.find((candidate) => candidate.id === props.activeSessionId);
   return session?.project_id ?? null;
 });
 
-// A reload onto a chat has to show where that chat lives, or the tree says
-// nothing about the page being read. Keyed on the project rather than on the
-// sessions array so reopening on every poll is impossible, and so closing the
-// project by hand is not undone: neither changes which project is active.
 watch(
   activeProjectId,
   (id) => {
@@ -243,14 +233,8 @@ watch(
   { immediate: true },
 );
 
-/**
- * The section's own action is always visible: there is no row to hover, and a
- * control that only appears on hover has nothing to reveal it in a list this
- * tall.
- */
 const headerTriggerClass = 'border-transparent rounded-full text-base-content/60 hover:text-base-content';
 
-/** A project's kebab is a row action, so it shows on hover and focus like the session rows. */
 const triggerClass = 'border-transparent rounded-full text-base-content/60 transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100';
 
 const creating = ref(false);
@@ -260,8 +244,6 @@ const serverError = ref('');
 const confirmingDelete = ref<ApiProjectDto | null>(null);
 const deleting = ref(false);
 
-// Drops the key of a project that is gone, so the map does not grow with every
-// project ever deleted; the rest keep whatever the user left them at.
 watch(
   () => projects.value.map((project) => project.id),
   (ids) => {
@@ -308,8 +290,6 @@ async function save(payload: { project_name: string; project_path: string }) {
     }
     await projectStore.load();
     if (data.id) {
-      // The group opens on a project the user just created, so the row they made
-      // is on screen; its chats are empty, so it stays shut.
       expanded.value = true;
     }
     closeForm();
@@ -339,8 +319,6 @@ async function remove() {
 </script>
 
 <style scoped>
-/* See SidebarChatSessionsList: daisyUI's menu sizes rows by the longest title,
-   so the tree rows are plain blocks that the panel sizes instead. */
 .project-group,
 .project-group ul,
 .project-group li {

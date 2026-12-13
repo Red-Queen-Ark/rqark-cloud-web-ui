@@ -38,7 +38,6 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
-  /** The folder being offered as the project: relative to the volume root, '' for the root itself. */
   modelValue: string;
 }>();
 
@@ -77,8 +76,5 @@ async function load() {
   }
 }
 
-// The dialog opens on the folder the caller suggests, and every move in or out
-// of a folder is a new listing. Keyed on the value rather than on a click, so a
-// path typed by hand browses just as well.
 watch(path, load, { immediate: true });
 </script>

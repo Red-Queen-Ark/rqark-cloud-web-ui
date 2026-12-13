@@ -95,8 +95,6 @@ describe('HomePage', () => {
 
     await submit(wrapper, 'hello there');
 
-    // The sidebar lists only sessions filed under this source, so a session
-    // created without it is invisible to the very UI that started it.
     expect(api.postSessions).toHaveBeenCalledWith({ body: { source: SESSION_SOURCE, project_id: undefined } });
     expect(useChatStore().pendingTurn).toEqual({ sessionId: 'session-new', content: 'hello there', agent: 'researcher', provider: 'openai', images: [], project: null });
     expect(router.currentRoute.value.fullPath).toBe('/en/chat/session-new');

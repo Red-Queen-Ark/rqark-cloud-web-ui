@@ -67,13 +67,11 @@ export const tasks = {
   actions: '操作',
   updated: '更新時間',
   view: '查看',
-
   back: '返回任務列表',
   backToTask: '返回任務',
   detailLoading: '載入任務中',
   detailNotFound: '冇呢個任務。',
   detailNotFoundDesc: '佢唔存在，或者屬於另一個帳號。',
-
   runs: '執行紀錄',
   runsEmpty: '仲未跑過。',
   runsEmptyDesc: '任務每次觸發都會喺呢度留一條紀錄。',
@@ -95,7 +93,6 @@ export const tasks = {
   pageInfo: '第 {first}–{last} 項，共 {total} 項',
   previous: '上一頁',
   next: '下一頁',
-
   sessionTitle: '執行對話紀錄',
   sessionNotFound: '冇呢個 Session。',
   sessionNotFoundDesc: '紀錄已經刪除，或者屬於另一個帳號。',

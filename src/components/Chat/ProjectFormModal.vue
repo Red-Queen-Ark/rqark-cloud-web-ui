@@ -28,10 +28,9 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
-  /** The project being edited; absent when creating one. */
   project?: { project_name?: string; project_path?: string } | null;
   saving?: boolean;
-  /** A message the parent got back from the cloud, already translated. */
+
   serverError?: string;
 }>();
 
@@ -51,9 +50,9 @@ const name = ref(props.project?.project_name ?? '');
 const path = ref(props.project?.project_path ?? '');
 const pathText = ref(props.project?.project_path ?? '');
 const errorKey = ref('');
-/** A rename keeps the stored name; a new project's name follows the folder until the user types their own. */
+
 const nameTouched = ref(editing.value);
-/** Guards the two-way binding between the picker and the text field, so neither writes back to itself. */
+
 let syncing = false;
 
 watch(path, (value) => {

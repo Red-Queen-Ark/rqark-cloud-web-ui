@@ -15,7 +15,6 @@ export const memory = {
   autoEventLog: '每个 turn 记一条日志',
   autoEventLogHint: '关闭后，每轮都不再写日志行，连它自动记下的事实也一起停。你让它记的事实仍会保留。',
   toggleError: '无法更改设置',
-
   back: '返回 agent 列表',
   detailLoading: '正在加载记忆日志',
   detailNotFound: '没有这个 agent。',
@@ -28,7 +27,6 @@ export const memory = {
   logError: '无法加载记忆日志',
   loadMore: '加载更多',
   loadedAll: '已经全部加载。',
-
   hits: '引入：{count}',
   kindFact: '事实',
   kindEvent: '事件',
