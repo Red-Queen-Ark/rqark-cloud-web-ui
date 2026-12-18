@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import ChatInputArea from '@/components/Chat/ChatInputArea.vue';
 import ChatMessage from '@/components/Chat/ChatMessage.vue';
 import ChatPlanCard from '@/components/Chat/ChatPlanCard.vue';
@@ -51,6 +51,7 @@ import { useProjectStore } from '@/stores/projectStore';
 const STOP_COMMAND = '/stop';
 
 const route = useRoute();
+const router = useRouter();
 const sessionId = computed(() => (typeof route.params.uuid === 'string' ? route.params.uuid : undefined));
 const chatSocket = useChatSocket(sessionId);
 const chatStore = useChatStore();
@@ -191,17 +192,29 @@ onMounted(async () => {
   }
   await chatSocket.load();
 
-  void projectStore.load();
-  const pending = chatStore.takePendingTurn(sessionId.value ?? '');
-  if (pending) {
-    chatStore.setSessionAgent(pending.sessionId, pending.agent);
-    chatStore.setSessionProvider(pending.sessionId, pending.provider);
-    if (pending.provider) {
-      void putSessionsByUuid({ path: { uuid: pending.sessionId }, body: { provider_name: pending.provider } as ApiUpdateSessionRequest });
+  if (!chatSocket.missing) {
+    void projectStore.load();
+    const pending = chatStore.takePendingTurn(sessionId.value ?? '');
+    if (pending) {
+      chatStore.setSessionAgent(pending.sessionId, pending.agent);
+      chatStore.setSessionProvider(pending.sessionId, pending.provider);
+      if (pending.provider) {
+        void putSessionsByUuid({ path: { uuid: pending.sessionId }, body: { provider_name: pending.provider } as ApiUpdateSessionRequest });
+      }
+      chatSocket.send(pending.content, pending.agent, pending.provider, undefined, pending.images ?? []);
     }
-    chatSocket.send(pending.content, pending.agent, pending.provider, undefined, pending.images ?? []);
   }
 });
+
+watch(
+  () => chatSocket.missing,
+  (missing) => {
+    if (missing) {
+      void router.replace({ name: 'home', params: { lang: route.params.lang as string } });
+    }
+  },
+  { immediate: true },
+);
 
 onBeforeUnmount(() => {
   planObserver?.disconnect();
