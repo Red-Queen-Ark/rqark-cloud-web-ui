@@ -82,6 +82,17 @@ not rediscover it. Add to this list when you verify something new.
   `main.top`. The loading state drops that padding on purpose, to centre the
   spinner in the page.
 
+### Missing session
+
+- **Sub-features:** a chat url naming a session the cloud does not have.
+- **How to get to it (user POV):** open `/en/chat/<unknown-id>`.
+- **Driving it:** `e2e/chat.spec.ts`, the "sends a chat url for a session that
+  does not exist to the new session page" case. `page.routeWebSocket` can close
+  the socket with 4403, but the 404 from `GET /sessions/{uuid}` is enough.
+- **Gotchas:** the console must land on `/en` (the start page) and never POST
+  `/sessions`; the data cloud answers 404 for an unknown id, so `useChatSocket`
+  sets `missing` and `ChatPage` replaces the route before sending a queued turn.
+
 ### Start page composer
 
 - **Sub-features:** the draft the new-session composer keeps.

@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, reactive, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { getAgentDefaultsBySource, getAgentsNames, getProvidersModels, getSessionsByUuid, getSessionsByUuidMessages, type ApiProviderSummaryDto } from '@/api';
+import { apiErrorCode } from '@/api-client/error';
 import { fetchWithAuth } from '@/api-client/fetchWithAuth';
 import { refreshSession } from '@/api-client/runtime';
 import { agentNameById } from '@/config/agentDefaults';
@@ -33,6 +34,7 @@ const REPLAY_TIMEOUT_MS = 5000;
 const TOKEN_RENEWAL_SKEW_MS = 60000;
 const TOKEN_RENEWAL_MIN_DELAY_MS = 5000;
 const SOCKET_TOKEN_REJECTED = 4401;
+const SOCKET_SESSION_FORBIDDEN = 4403;
 
 export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   const authStore = useAuthStore();
@@ -51,6 +53,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   const streaming = ref(false);
 
   const loading = ref(false);
+  const missing = ref(false);
   const streamingFromSeq = ref<number | null | undefined>(undefined);
   const history = ref<ChatHistoryEntry[]>([]);
   const planItems = ref<PlanItem[]>([]);
@@ -129,6 +132,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   async function load() {
     pendingTurn = null;
     hasConnected = false;
+    missing.value = false;
     endStreaming();
     loading.value = true;
     try {
@@ -172,6 +176,14 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     }
 
     const [messagesResult, sessionResult] = await Promise.all([getSessionsByUuidMessages({ path: { uuid: id } }), getSessionsByUuid({ path: { uuid: id } })]);
+    if (apiErrorCode(sessionResult.error) === 'NOT_FOUND') {
+      missing.value = true;
+      replace([]);
+      planItems.value = [];
+      sessionAgentId.value = '';
+      sessionProviderName.value = '';
+      return;
+    }
     if (messagesResult.data) {
       replace(messagesResult.data as unknown as ChatHistoryEntry[]);
     }
@@ -207,7 +219,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
 
   async function loadReplay() {
     const id = toValue(sessionId);
-    if (!id) {
+    if (!id || missing.value) {
       return;
     }
     const events = await fetchReplay(id);
@@ -383,10 +395,15 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
       if (event.code === SOCKET_TOKEN_REJECTED) {
         tokenRejected = true;
       }
+      if (event.code === SOCKET_SESSION_FORBIDDEN) {
+        missing.value = true;
+      }
       ws.value = undefined;
       status.value = 'error';
       streaming.value = pendingTurn !== null;
-      scheduleReconnect();
+      if (!missing.value) {
+        scheduleReconnect();
+      }
     };
     socket.onerror = () => {
       if (ws.value !== socket) {
@@ -403,6 +420,9 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
   }
 
   async function openFreshConnection(): Promise<void> {
+    if (missing.value) {
+      return;
+    }
     if (toValue(sessionId) && !(await renewAccessToken())) {
       status.value = 'error';
       endStreaming();
@@ -514,6 +534,7 @@ export function useChatSocket(sessionId: MaybeRefOrGetter<ChatSessionId>) {
     providers,
     status,
     loading,
+    missing,
     streaming,
     streamingFromSeq,
     ws,

@@ -312,6 +312,56 @@ describe('useChatSocket', () => {
     expect(chatSocket.streaming).toBe(true);
   });
 
+  it('reports a session the cloud does not have', async () => {
+    (api.getSessionsByUuid as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+    (api.getSessionsByUuidMessages as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+
+    const chatSocket = openChat(ref('session-gone'));
+    await chatSocket.load();
+
+    expect(chatSocket.missing).toBe(true);
+    expect(chatSocket.history).toEqual([]);
+  });
+
+  it('does not ask for the replay of a session that does not exist', async () => {
+    (api.getSessionsByUuid as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+    (api.getSessionsByUuidMessages as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+
+    const chatSocket = openChat(ref('session-gone'));
+    await chatSocket.load();
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('reports a missing session when the socket is refused for it', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+    const chatSocket = openChat(ref('session-a'));
+    await chatSocket.load();
+    (FakeSocket.instances[0] as FakeSocket).serverClose(4403);
+    vi.advanceTimersByTime(60000);
+
+    expect(chatSocket.missing).toBe(true);
+    expect(FakeSocket.opened).toHaveLength(1);
+  });
+
+  it('clears the missing flag when it opens another session', async () => {
+    const sessionId = ref('session-gone');
+    (api.getSessionsByUuid as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+    (api.getSessionsByUuidMessages as Mock).mockResolvedValue({ error: { error: { code: 'NOT_FOUND', message: 'Session not found.' } } });
+    const chatSocket = openChat(sessionId);
+    await chatSocket.load();
+    expect(chatSocket.missing).toBe(true);
+
+    (api.getSessionsByUuid as Mock).mockResolvedValue({ data: { id: 'session-a', plan_items: [] } });
+    (api.getSessionsByUuidMessages as Mock).mockResolvedValue({ data: [] });
+    sessionId.value = 'session-a';
+    await flushPromises();
+
+    expect(chatSocket.missing).toBe(false);
+  });
+
   it('loads the plan the session endpoint holds', async () => {
     (api.getSessionsByUuid as Mock).mockResolvedValue({ data: { id: 'session-a', plan_items: [{ id: 'p1', content: 'Draft the plan', status: 'completed' }] } });
 

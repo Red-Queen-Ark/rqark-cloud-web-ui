@@ -641,9 +641,7 @@ test('renews the token before sending a turn the session aged out of', async ({ 
   await expect.poll(() => tokens.length).toBe(2);
   expect(tokens[1]).toBe('access-token-1');
   // The socket is told the renewed token before the turn is sent on it.
-  await expect
-    .poll(() => sent.filter((message) => !message.includes('"kind":"token"')))
-    .toEqual([JSON.stringify({ content: 'hello there', provider: 'openai', agent: 'researcher' })]);
+  await expect.poll(() => sent.filter((message) => !message.includes('"kind":"token"'))).toEqual([JSON.stringify({ content: 'hello there', provider: 'openai', agent: 'researcher' })]);
   await expect(input).toBeEmpty();
 });
 
@@ -706,6 +704,20 @@ test('shows a loading state until the session history lands', async ({ page }) =
 
   await expect(loading).toBeHidden();
   await expect(page.getByTestId('user-message')).toHaveCount(2);
+});
+
+test('sends a chat url for a session that does not exist to the new session page', async ({ page }) => {
+  const backend = await mockBackend(page, { session: boss, sessions: [first] });
+  await seedSession(page);
+  await page.routeWebSocket(/\/agent-api\/chat\/ws\//, (ws) => {
+    ws.close({ code: 4403 });
+  });
+
+  await page.goto('/en/chat/missing-session');
+
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByTestId('chat-input')).toBeVisible();
+  expect(backend.writes.some((write) => write.method === 'POST' && write.path === '/sessions')).toBe(false);
 });
 
 test.describe('bubble corners', () => {

@@ -1,7 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
-import { defineComponent, toValue } from 'vue';
+import { defineComponent, ref, toValue } from 'vue';
 import { createPinia, setActivePinia, type Pinia } from 'pinia';
 import { i18n } from '@/i18n';
 import { useChatStore } from '@/stores/chatStore';
@@ -12,6 +12,7 @@ const socket = vi.hoisted(() => ({
   send: vi.fn(),
   stop: vi.fn(),
   sessionId: undefined as unknown,
+  missing: undefined as unknown,
   agentsValue: [{ id: 'agent-1', name: 'researcher' }],
   providersValue: [{ name: 'openai', model_name: 'gpt-5' }],
 }));
@@ -23,6 +24,7 @@ vi.mock('@/composables/useChatSocket', async () => {
       socket.sessionId = sessionId;
       return reactive({
         load: socket.load,
+        missing: socket.missing,
         send: socket.send,
         stop: socket.stop,
         agents: ref(socket.agentsValue),
@@ -69,6 +71,7 @@ async function mountChat(path: string) {
 describe('ChatPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    socket.missing = ref(false);
     socket.agentsValue = [{ id: 'agent-1', name: 'researcher' }];
     socket.send.mockImplementation((...args: unknown[]) => (args[3] as (() => void) | undefined)?.());
     api.getProjects.mockResolvedValue({ data: [{ id: 'p1', project_name: 'Acme', project_path: 'acme' }] });
@@ -133,6 +136,25 @@ describe('ChatPage', () => {
     await mountChat('/en/chat/session-a');
 
     expect(socket.send).toHaveBeenCalledWith('hello there', 'researcher', 'openai', undefined, []);
+  });
+
+  it('leaves the chat for the new session page when the session does not exist', async () => {
+    socket.missing = ref(true);
+    const { router } = await mountChat('/en/chat/session-gone');
+
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('home');
+    expect(router.currentRoute.value.fullPath).toBe('/en');
+  });
+
+  it('does not hand a queued turn to a session that does not exist', async () => {
+    socket.missing = ref(true);
+    useChatStore().setPendingTurn({ sessionId: 'session-gone', content: 'hello there', agent: 'researcher', provider: 'openai' });
+
+    await mountChat('/en/chat/session-gone');
+
+    expect(socket.send).not.toHaveBeenCalled();
   });
 
   it('keeps a draft per session across a switch', async () => {
