@@ -1,6 +1,6 @@
 # Architecture Overview
 
-`rqark-cloud-web-ui` (MIT) is the console of the RQArk Ecology System. It is a Vue 3 single-page application that serves chat, agents, tasks, todos, workspace and management pages, is installable as a PWA, and is also bundled as a Wails 3 desktop client. In both cases the same frontend bundle talks to two backends — `rqark-data-cloud` (REST) and `rqark-agent-cloud` (REST + WebSocket) — through one origin under the paths `/api` and `/agent-api`.
+`rqark-cloud-web-ui` (MIT) is the console of the RQArk Ecology System. It is a Vue 3 single-page application that serves chat, agents, tasks, todos, workspace and management pages, is installable as a PWA, and is also bundled as a Wails 3 desktop client. In both cases the same frontend bundle talks to two backends - `rqark-data-cloud` (REST) and `rqark-agent-cloud` (REST + WebSocket) - through one origin under the paths `/api` and `/agent-api`.
 
 ## 1. Project Structure
 
@@ -75,7 +75,7 @@ Auth data flow:
 
 ### 3.1 Frontend SPA (`src/`)
 
-- **Description**: Vue 3 application written with `<script setup>` and TypeScript. Provides pages for login/register/forgot/reset password, home, chat (`/chat/:uuid`), settings, workspace, tasks, task details, task sessions, todos, and the management console under `/:lang/manage` (agents, agent defaults, providers, sessions, memory, agent state, skills, SOPS, API keys, usage, users, groups, settings). Every route is prefixed with the language (`/en/…`, `/zh-tw/…`). The guard redirects `/` to `/en`, sends signed-out visitors to login, and blocks `superuserOnly` routes for non-superusers.
+- **Description**: Vue 3 application written with `<script setup>` and TypeScript. Provides pages for login/register/forgot/reset password, home, chat (`/chat/:uuid`), settings, workspace, tasks, task details, task sessions, todos, and the management console under `/:lang/manage` (agents, agent defaults, providers, sessions, memory, agent state, skills, SOPS, API keys, usage, users, groups, settings). Every route is prefixed with the language (`/en/...`, `/zh-tw/...`). The guard redirects `/` to `/en`, sends signed-out visitors to login, and blocks `superuserOnly` routes for non-superusers.
 - **Technologies**: Vue (with `<script setup>`), vue-router, Pinia + pinia-plugin-persistedstate, vue-i18n, Tailwind CSS with DaisyUI, Chart.js, marked + DOMPurify for markdown rendering, Vite.
 - **Deployment**: Built to `dist/`. Served by nginx in containers, or embedded into the desktop binary via `go:embed all:dist`.
 
@@ -88,11 +88,11 @@ Auth data flow:
 ### 3.3 API Client Glue (`src/api-client/`)
 
 - **Description**: Hand-written code the generator cannot express:
-  - `runtime.ts` — applies the base URL, adds the `Authorization` header interceptor, performs single-flight token refresh on 401 and retries the request (excluding `/auth/` paths), and calls `onSessionExpired` on invalid sessions.
-  - `fetchWithAuth.ts` — `fetch` wrapper that attaches the bearer token and refreshes once on 401.
-  - `asr.ts` — multipart `POST /agent-api/asr` transcription with a 90 s timeout, via XHR.
-  - `voice-socket.ts` — voice WebSocket URL `/agent-api/voice/ws?token=…` and event types; close codes 4401/4408/4429.
-  - `workspace.ts` — workspace list/complete/stat/file/archive/upload/mkdir/rename/delete calls against `/agent-api/workspace/*` with upload progress and optimistic `If-Unmodified-Since` writes.
+  - `runtime.ts` - applies the base URL, adds the `Authorization` header interceptor, performs single-flight token refresh on 401 and retries the request (excluding `/auth/` paths), and calls `onSessionExpired` on invalid sessions.
+  - `fetchWithAuth.ts` - `fetch` wrapper that attaches the bearer token and refreshes once on 401.
+  - `asr.ts` - multipart `POST /agent-api/asr` transcription with a 90 s timeout, via XHR.
+  - `voice-socket.ts` - voice WebSocket URL `/agent-api/voice/ws?token=...` and event types; close codes 4401/4408/4429.
+  - `workspace.ts` - workspace list/complete/stat/file/archive/upload/mkdir/rename/delete calls against `/agent-api/workspace/*` with upload progress and optimistic `If-Unmodified-Since` writes.
   - `skills.ts`, `activeSessions.ts`, `error.ts`.
 - **Technologies**: TypeScript, Fetch API, XMLHttpRequest, WebSocket.
 - **Deployment**: Bundled into the SPA.
@@ -130,10 +130,10 @@ Auth data flow:
 ### 3.9 Desktop Shell (Go / Wails 3)
 
 - **Description**:
-  - `main.go` — creates a Wails 3 application (name `RqArk Cloud Desktop`), registers `SettingsService`, embeds `dist` with `//go:embed all:dist`, applies `apiProxyMiddleware` to the asset server, opens a 1280×840 window (min 900×600) at `/`.
-  - `apiproxy.go` — reverse proxy for `/api` and `/agent-api` to the addresses in settings; one cached `httputil.ReverseProxy` per base+prefix; `FlushInterval: -1` for SSE streaming; dial timeout 30 s, header timeout 10 min, idle-body timeout 60 s; path prefix is replaced by the target path.
-  - `settings.go` — reads/writes `rqark-cloud-desktop/server.json` under the user config directory (mode 0600); defaults `http://localhost:7302/api` and `http://localhost:8000/api`; exposes `Load`/`Save` to the frontend via Wails bindings.
-  - `Taskfile.yml` — builds the frontend with `DESKTOP_BUILD=true` then the Go binary (`CGO_ENABLED=0`, `-trimpath -ldflags "-s -w"`, plus `-H windowsgui` on Windows); output `bin/rqark-cloud-desktop`.
+  - `main.go` - creates a Wails 3 application (name `RqArk Cloud Desktop`), registers `SettingsService`, embeds `dist` with `//go:embed all:dist`, applies `apiProxyMiddleware` to the asset server, opens a 1280x840 window (min 900x600) at `/`.
+  - `apiproxy.go` - reverse proxy for `/api` and `/agent-api` to the addresses in settings; one cached `httputil.ReverseProxy` per base+prefix; `FlushInterval: -1` for SSE streaming; dial timeout 30 s, header timeout 10 min, idle-body timeout 60 s; path prefix is replaced by the target path.
+  - `settings.go` - reads/writes `rqark-cloud-desktop/server.json` under the user config directory (mode 0600); defaults `http://localhost:7302/api` and `http://localhost:8000/api`; exposes `Load`/`Save` to the frontend via Wails bindings.
+  - `Taskfile.yml` - builds the frontend with `DESKTOP_BUILD=true` then the Go binary (`CGO_ENABLED=0`, `-trimpath -ldflags "-s -w"`, plus `-H windowsgui` on Windows); output `bin/rqark-cloud-desktop`.
 - **Technologies**: Go, Wails 3, `@wailsio/runtime`.
 - **Deployment**: Native binaries built locally (`bun run desktop:build`, `bun run desktop:build:windows`) or in the GitHub `Desktop` workflow (Windows amd64 `.exe`, macOS arm64 `.app` tarball attached to a release).
 
@@ -152,18 +152,18 @@ Auth data flow:
 
 ## 5. External Integrations / APIs
 
-- **rqark-data-cloud REST API** — consumed under `/api`: auth (`/auth/login`, `/auth/register`, `/auth/refresh`), `/users/me`, skill/SOP lists, sessions, agents, agent defaults, providers/models, tasks, todos, projects, usage, API keys, users, groups. Generated client from its Swagger document (`/api/swagger.json`). Workspace endpoints are not part of this API; they live on `rqark-agent-cloud` under `/workspace/*`.
-- **rqark-agent-cloud** — consumed under `/agent-api` (mapped to the service's `/api` prefix): chat WebSocket `/chat/ws/{session uuid}`, voice WebSocket `/voice/ws`, ASR `POST /asr`, workspace file operations `/workspace/*`.
-- **Wails runtime bindings (desktop)** — `main.SettingsService.Load` and `main.SettingsService.Save`.
-- **OS integrations** — Tailwind/DaisyUI only affect the UI; no third-party analytics or telemetry integrations are present in the repository.
-- **Registry** — `ghcr.io` for release images (GitHub Actions).
+- **rqark-data-cloud REST API** - consumed under `/api`: auth (`/auth/login`, `/auth/register`, `/auth/refresh`), `/users/me`, skill/SOP lists, sessions, agents, agent defaults, providers/models, tasks, todos, projects, usage, API keys, users, groups. Generated client from its Swagger document (`/api/swagger.json`). Workspace endpoints are not part of this API; they live on `rqark-agent-cloud` under `/workspace/*`.
+- **rqark-agent-cloud** - consumed under `/agent-api` (mapped to the service's `/api` prefix): chat WebSocket `/chat/ws/{session uuid}`, voice WebSocket `/voice/ws`, ASR `POST /asr`, workspace file operations `/workspace/*`.
+- **Wails runtime bindings (desktop)** - `main.SettingsService.Load` and `main.SettingsService.Save`.
+- **OS integrations** - Tailwind/DaisyUI only affect the UI; no third-party analytics or telemetry integrations are present in the repository.
+- **Registry** - `ghcr.io` for release images (GitHub Actions).
 
 ## 6. Deployment & Infrastructure
 
 - **Cloud provider**: Not specified in the repository (TBD). Container images are published to GitHub Container Registry (`ghcr.io/<owner>/<repo>`) and run on a Docker host; the production compose joins an external Docker network named `rqark-project`.
 - **CI/CD**:
-  - `.github/workflows/release.yml` — triggered on `v*` tags or manual dispatch from a tag; builds `docker/dockerfile.production` for `linux/amd64` and `linux/arm64` with buildx/QEMU, pushes by digest, then merges into a manifest list tagged `{{version}}` and `{{major}}.{{minor}}`.
-  - `.github/workflows/desktop.yml` — manual dispatch; creates a pre-release tag `desktop-<UTC date><time>-<sha7>` (or uses the given tag) and attaches `rqark-cloud-desktop.exe` (Windows amd64) and `rqark-cloud-desktop-macos-arm64.tar.gz` (macOS arm64, built and ad-hoc signed by `scripts/package-app.sh`).
+  - `.github/workflows/release.yml` - triggered on `v*` tags or manual dispatch from a tag; builds `docker/dockerfile.production` for `linux/amd64` and `linux/arm64` with buildx/QEMU, pushes by digest, then merges into a manifest list tagged `{{version}}` and `{{major}}.{{minor}}`.
+  - `.github/workflows/desktop.yml` - manual dispatch; creates a pre-release tag `desktop-<UTC date><time>-<sha7>` (or uses the given tag) and attaches `rqark-cloud-desktop.exe` (Windows amd64) and `rqark-cloud-desktop-macos-arm64.tar.gz` (macOS arm64, built and ad-hoc signed by `scripts/package-app.sh`).
   - There is no CI test workflow; `CONTRIBUTING.md` and `AGENTS.md` require running lint, format, tests and build locally before pushing. `.gitea/workflows/` is empty.
 - **Web runtime**: nginx in the container, serving `dist` with SPA fallback (`try_files $uri $uri/ /index.html`), gzip, 30-day caching for assets, `no-store` for `index.html`, `/sw.js` and `/manifest.webmanifest`, proxy to the two backends (WebSocket upgrade on `/agent-api/`, 3600 s read timeout).
 - **Desktop distribution**: GitHub Releases produced by the Desktop workflow; built binaries land in `bin/`.
@@ -201,7 +201,7 @@ Auth data flow:
 - **Agent cloud (`rqark-agent-cloud`)**: HTTP and WebSocket service over `rqark-app`; serves chat, ASR, voice and workspace endpoints, reached through `/agent-api`.
 - **rqark-core / rqark-app**: Stateless agent engine and stateful engine layer that run behind the agent cloud; used here only indirectly.
 - **PWA**: Progressive Web App; installable web build with a Workbox service worker.
-- **Wails 3**: Go framework that wraps the web bundle in a native desktop window and provides Go↔JS bindings.
+- **Wails 3**: Go framework that wraps the web bundle in a native desktop window and provides Go<->JS bindings.
 - **SPA**: Single-page application.
 - **SSE**: Server-sent events; streamed chat responses passed through with buffering disabled.
 - **ASR**: Automatic Speech Recognition (`/agent-api/asr`).
