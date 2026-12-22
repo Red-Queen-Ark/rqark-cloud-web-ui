@@ -188,22 +188,13 @@ Auth data flow:
   - Go tests: `apiproxy_test.go`, run with `task test:go` or `go test .`.
 - **Code quality tools**: ESLint flat config with typescript-eslint strict/stylistic and `eslint-plugin-vue` recommended-error plus extra rules; Prettier (`.prettierrc`, `.prettierignore`); `vue-tsc` type-check as part of `bun run build`; TypeScript strict with `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, `verbatimModuleSyntax`. `AGENTS.md` mandates DaisyUI semantic classes before raw Tailwind, bun instead of npm/pnpm/yarn, and no code annotations; skills `skills/bug-fix` and `skills/verify-web-ui` describe agent workflows.
 
-## 9. Future Considerations / Roadmap
-
-No roadmap is recorded in the repository. Observed points of note:
-
-- Per `CONTRIBUTING.md`, releases carry the pre-release flag until the package reaches `1.0.0`.
-- CI has no automated test workflow; tests are run locally before pushing.
-- TLS termination and monitoring are not part of this repository and are TBD.
-- `openapi-ts.config.ts` regenerates `src/api` from the live Swagger document, so backend API changes flow into this repo through regeneration.
-
-## 10. Project Identification
+## 9. Project Identification
 
 - **Project Name**: rqark-cloud-web-ui (display name: RqArk Cloud; desktop product: RqArk Cloud Desktop)
 - **Primary Contact/Team**: RedQueenArk (package author `RedQueenArk`; Wails metadata companyName `Carhyme`). Maintainer contact: TBD
 - **License**: MIT
 
-## 11. Glossary / Acronyms
+## 10. Glossary / Acronyms
 
 - **RQArk / RQArk Ecology System**: The umbrella project (Red Queen Ark) this console belongs to.
 - **Data cloud (`rqark-data-cloud`)**: Go + Postgres account and data service; serves `/api` and the Swagger document.
