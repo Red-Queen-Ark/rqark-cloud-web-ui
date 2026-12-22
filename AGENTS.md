@@ -3,6 +3,9 @@
 ## Contributing
 > Issue、commit、PR、release、版本號一律跟 `CONTRIBUTING.md`。
 
+## Architecture
+系統架構 一律參考 [ARCHITECTURE.md](ARCHITECTURE.md)
+
 ## General Rules
 
 - 你寫代碼不要寫注解，AI Agent 寫注解太丑，如果發現有注解都是主人寫的。
