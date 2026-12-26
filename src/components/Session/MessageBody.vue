@@ -5,9 +5,15 @@
 </template>
 
 <script setup lang="ts">
+import { scheduleSyntaxHighlight } from '@/utils/syntaxHighlight';
+import { onMounted, onUpdated } from 'vue';
+
 defineProps<{
   html: string | null;
 
   raw: string;
 }>();
+
+onMounted(scheduleSyntaxHighlight);
+onUpdated(scheduleSyntaxHighlight);
 </script>

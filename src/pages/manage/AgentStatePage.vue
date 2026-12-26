@@ -119,7 +119,8 @@ import { AGENT_CLOUD_SOURCE } from '@/config/sessionSources';
 import { useAlertStore } from '@/stores/alertStore';
 import { formatDateTime } from '@/utils/datetime';
 import { renderMarkdown } from '@/utils/markdown';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { scheduleSyntaxHighlight } from '@/utils/syntaxHighlight';
+import { computed, onMounted, onUpdated, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -256,4 +257,6 @@ async function removeBoard() {
 }
 
 onMounted(load);
+onMounted(scheduleSyntaxHighlight);
+onUpdated(scheduleSyntaxHighlight);
 </script>
