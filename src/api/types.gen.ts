@@ -124,6 +124,11 @@ export type ApiCreateAgentRequest = {
     tools?: Array<RepositoryAgentTool>;
 };
 
+export type ApiCreateDeviceRequest = {
+    device_id?: string;
+    name?: string;
+};
+
 export type ApiCreateGroupRequest = {
     name?: string;
 };
@@ -210,6 +215,15 @@ export type ApiCreateUserRequest = {
     is_superuser?: boolean;
     password?: string;
     username?: string;
+};
+
+export type ApiDeviceDto = {
+    created_at?: string;
+    device_id?: string;
+    id?: string;
+    last_seen_at?: string;
+    name?: string;
+    updated_at?: string;
 };
 
 export type ApiForgotPasswordRequest = {
@@ -524,6 +538,10 @@ export type ApiUpdateAgentRequest = {
     name?: string;
     prompts?: Array<RepositoryAgentPrompt>;
     tools?: Array<RepositoryAgentTool>;
+};
+
+export type ApiUpdateDeviceRequest = {
+    name?: string;
 };
 
 export type ApiUpdateGroupRequest = {
@@ -1569,6 +1587,202 @@ export type PostChatByUuidChatCompletionsResponses = {
 };
 
 export type PostChatByUuidChatCompletionsResponse = PostChatByUuidChatCompletionsResponses[keyof PostChatByUuidChatCompletionsResponses];
+
+export type GetDevicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/devices';
+};
+
+export type GetDevicesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type GetDevicesError = GetDevicesErrors[keyof GetDevicesErrors];
+
+export type GetDevicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ApiDeviceDto>;
+};
+
+export type GetDevicesResponse = GetDevicesResponses[keyof GetDevicesResponses];
+
+export type PostDevicesData = {
+    /**
+     * Device to register
+     */
+    body: ApiCreateDeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/devices';
+};
+
+export type PostDevicesErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type PostDevicesError = PostDevicesErrors[keyof PostDevicesErrors];
+
+export type PostDevicesResponses = {
+    /**
+     * OK
+     */
+    200: ApiDeviceDto;
+    /**
+     * Created
+     */
+    201: ApiDeviceDto;
+};
+
+export type PostDevicesResponse = PostDevicesResponses[keyof PostDevicesResponses];
+
+export type DeleteDevicesByUuidData = {
+    body?: never;
+    path: {
+        /**
+         * Device ID
+         */
+        uuid: string;
+    };
+    query?: never;
+    url: '/devices/{uuid}';
+};
+
+export type DeleteDevicesByUuidErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Not Found
+     */
+    404: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type DeleteDevicesByUuidError = DeleteDevicesByUuidErrors[keyof DeleteDevicesByUuidErrors];
+
+export type DeleteDevicesByUuidResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
+
+export type GetDevicesByUuidData = {
+    body?: never;
+    path: {
+        /**
+         * Device ID
+         */
+        uuid: string;
+    };
+    query?: never;
+    url: '/devices/{uuid}';
+};
+
+export type GetDevicesByUuidErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Not Found
+     */
+    404: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type GetDevicesByUuidError = GetDevicesByUuidErrors[keyof GetDevicesByUuidErrors];
+
+export type GetDevicesByUuidResponses = {
+    /**
+     * OK
+     */
+    200: ApiDeviceDto;
+};
+
+export type GetDevicesByUuidResponse = GetDevicesByUuidResponses[keyof GetDevicesByUuidResponses];
+
+export type PatchDevicesByUuidData = {
+    /**
+     * New name
+     */
+    body: ApiUpdateDeviceRequest;
+    path: {
+        /**
+         * Device ID
+         */
+        uuid: string;
+    };
+    query?: never;
+    url: '/devices/{uuid}';
+};
+
+export type PatchDevicesByUuidErrors = {
+    /**
+     * Bad Request
+     */
+    400: UtilsErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: UtilsErrorResponse;
+    /**
+     * Not Found
+     */
+    404: UtilsErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: UtilsErrorResponse;
+};
+
+export type PatchDevicesByUuidError = PatchDevicesByUuidErrors[keyof PatchDevicesByUuidErrors];
+
+export type PatchDevicesByUuidResponses = {
+    /**
+     * OK
+     */
+    200: ApiDeviceDto;
+};
+
+export type PatchDevicesByUuidResponse = PatchDevicesByUuidResponses[keyof PatchDevicesByUuidResponses];
 
 export type GetGroupsData = {
     body?: never;

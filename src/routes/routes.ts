@@ -29,6 +29,7 @@ import ManageAgentStatePage from '@/pages/manage/AgentStatePage.vue';
 import ManageSkillPage from '@/pages/manage/SkillsPage.vue';
 import ManageSopPage from '@/pages/manage/SopPage.vue';
 import ManageApiKeysPage from '@/pages/manage/ApiKeysPage.vue';
+import ManageDevicePage from '@/pages/manage/DevicePage.vue';
 import ManageUsagePage from '@/pages/manage/UsagePage.vue';
 import ManageUsersPage from '@/pages/manage/UsersPage.vue';
 import ManageGroupsPage from '@/pages/manage/GroupsPage.vue';
@@ -119,6 +120,7 @@ const routes = [
           { path: 'skills', component: ManageSkillPage, name: 'skills' },
           { path: 'sops', component: ManageSopPage, name: 'sops' },
           { path: 'api-keys', component: ManageApiKeysPage, name: 'apiKeys' },
+          { path: 'devices', component: ManageDevicePage, name: 'devices' },
           { path: 'usage', component: ManageUsagePage, name: 'usage' },
           { path: 'users', component: ManageUsersPage, name: 'users', meta: { superuserOnly: true } },
           { path: 'groups', component: ManageGroupsPage, name: 'groups', meta: { superuserOnly: true } },
