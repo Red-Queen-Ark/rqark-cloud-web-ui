@@ -50,10 +50,7 @@ export const AGENT_PROMPTS: AgentComponentSpec[] = [
   { name: 'AntiSycophancyPrompt', params: [] },
   {
     name: 'CharacterPrompt',
-    params: [
-      { key: 'identity', multiline: true },
-      { key: 'personality', multiline: true },
-    ],
+    params: [{ key: 'persona', multiline: true }],
   },
   { name: 'SubAgentPrompt', params: [] },
   { name: 'StatePrompt', params: [] },
@@ -120,8 +117,22 @@ export function cleanAgentComponents(refs: AgentComponentRef[]): AgentComponentR
   return refs.map(cleanAgentComponentRef);
 }
 
+export function migrateAgentComponentRef(ref: AgentComponentRef): AgentComponentRef {
+  if (ref.name !== 'CharacterPrompt' || ref.params?.persona !== undefined) {
+    return ref;
+  }
+
+  const legacy = [ref.params?.identity, ref.params?.personality].filter((value): value is string => typeof value === 'string' && value !== '');
+
+  if (legacy.length === 0) {
+    return ref;
+  }
+
+  return { name: ref.name, params: { persona: legacy.join('\n\n') } };
+}
+
 export function toAgentComponentRefs(entries: { name?: string; params?: Record<string, unknown> }[] | undefined): AgentComponentRef[] {
-  return (entries ?? []).filter((entry): entry is AgentComponentRef => typeof entry.name === 'string' && entry.name !== '');
+  return (entries ?? []).filter((entry): entry is AgentComponentRef => typeof entry.name === 'string' && entry.name !== '').map(migrateAgentComponentRef);
 }
 
 export function agentHasSubAgent(tools: { name?: string }[] | undefined): boolean {
