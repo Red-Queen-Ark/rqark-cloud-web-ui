@@ -239,7 +239,7 @@ test('an edit round-trips the tools and prompts already on the agent', async ({ 
         description: '',
         created_at: '2026-04-05T06:07:08Z',
         tools: [{ name: 'ReadFile' }, { name: 'SubAgent', params: { prompts: [], tools: [{ name: 'Grep' }] } }],
-        prompts: [{ name: 'CharacterPrompt', params: { identity: 'Diana', personality: 'Direct' } }],
+        prompts: [{ name: 'CharacterPrompt', params: { persona: 'Diana' } }],
       },
     ],
   });
@@ -255,7 +255,7 @@ test('an edit round-trips the tools and prompts already on the agent', async ({ 
   // The stored selections are ticked, params included, down to the nested level.
   await expect(page.locator('#agent-tools-ReadFile')).toBeChecked();
   await expect(page.locator('#agent-tools-WebSearch')).not.toBeChecked();
-  await expect(page.locator('#agent-prompts-CharacterPrompt-identity')).toHaveValue('Diana');
+  await expect(page.locator('#agent-prompts-CharacterPrompt-persona')).toHaveValue('Diana');
   await expect(page.locator('#agent-tools-SubAgent-tools-Grep')).toBeChecked();
   await expect(page.locator('#agent-tools-SubAgent-tools-ReadFile')).not.toBeChecked();
 });

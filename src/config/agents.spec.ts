@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGENT_PROMPTS, AGENT_TOOLS, SUB_AGENT_TOOL_NAME, agentHasSubAgent } from './agents';
+import { AGENT_PROMPTS, AGENT_TOOLS, SUB_AGENT_TOOL_NAME, agentHasSubAgent, migrateAgentComponentRef, toAgentComponentRefs } from './agents';
 
 describe('agent subagent detection', () => {
   it('is true only when the tools carry the subagent tool', () => {
@@ -24,5 +24,29 @@ describe('agent skill catalogue', () => {
     const names = AGENT_PROMPTS.map((spec) => spec.name);
     expect(names.indexOf('SkillsPrompt')).toBeGreaterThan(names.indexOf('AgentsMdPrompt'));
     expect(names.indexOf('SkillsPrompt')).toBeLessThan(names.indexOf('DateTimePrompt'));
+  });
+});
+
+describe('legacy CharacterPrompt params', () => {
+  it('merges identity and personality into persona', () => {
+    expect(migrateAgentComponentRef({ name: 'CharacterPrompt', params: { identity: 'Diana', personality: 'Direct' } })).toEqual({
+      name: 'CharacterPrompt',
+      params: { persona: 'Diana\n\nDirect' },
+    });
+  });
+
+  it('keeps a persona already stored', () => {
+    expect(migrateAgentComponentRef({ name: 'CharacterPrompt', params: { persona: 'Diana' } })).toEqual({ name: 'CharacterPrompt', params: { persona: 'Diana' } });
+  });
+
+  it('leaves other params and prompts alone', () => {
+    expect(migrateAgentComponentRef({ name: 'RolePrompt', params: { agent_name: 'Diana' } })).toEqual({ name: 'RolePrompt', params: { agent_name: 'Diana' } });
+    expect(migrateAgentComponentRef({ name: 'CharacterPrompt' })).toEqual({ name: 'CharacterPrompt' });
+  });
+
+  it('migrates on the way into the form', () => {
+    expect(toAgentComponentRefs([{ name: 'CharacterPrompt', params: { identity: 'Diana', personality: 'Direct' } }])).toEqual([
+      { name: 'CharacterPrompt', params: { persona: 'Diana\n\nDirect' } },
+    ]);
   });
 });
