@@ -1,8 +1,8 @@
 export const SYNTAX_THEME_BY_FAMILY = {
-  base: 'github',
-  gqs: 'tokyo-night',
-  redqueen: 'dracula',
-  eva: 'gruvbox',
+  base: 'base',
+  gqs: 'gqs',
+  redqueen: 'redqueen',
+  eva: 'eva',
   matrix: 'matrix',
 } as const;
 
