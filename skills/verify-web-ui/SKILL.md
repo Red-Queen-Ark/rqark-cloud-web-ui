@@ -132,3 +132,18 @@ not rediscover it. Add to this list when you verify something new.
   on its own, so assert on the request bodies rather than on a request count.
 - **Gotchas:** `usage-range-error` is a computed flag, so it is visible as soon as
   the two dates disagree; no request needs to fail for it to show.
+
+### Code blocks
+
+- **Sub-features:** syntax colouring of fenced code in chat answers, the state
+  board and the workspace markdown preview.
+- **How to get to it (user POV):** send or seed an answer with a fenced block
+  (` ```js `), or open a markdown file in Workspace.
+- **Driving it:** `e2e/syntax-highlight.spec.ts`. Read `CSS.highlights` in the
+  page: `[...CSS.highlights.keys()]` and the set size per category are the
+  evidence, because the DOM stays plain text (no token spans by design).
+- **Gotchas:** `microlighter` loads its grammars with a dynamic import relative
+  to its own bundle, so Vite has to be told `optimizeDeps.exclude: ['microlighter']`
+  (dev) and `vite.config.ts` emits `dist/assets/grammars/*.js` (build). Without
+  both, `CSS.highlights` stays empty and nothing throws. Verified in Chromium
+  only: CSS Custom Highlight API needs Chromium 105+, Safari 17.2+, Firefox 140+.

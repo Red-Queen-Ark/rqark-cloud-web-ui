@@ -1,8 +1,10 @@
-import { defineConfig, loadEnv, type ViteDevServer } from 'vite';
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import tailwindcss from '@tailwindcss/vite';
-import { resolve } from 'path';
+import { readdirSync, readFileSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import type { IncomingMessage, ServerResponse } from 'http';
 
 function buildManifest(appName: string, appDescription: string): Partial<ManifestOptions> {
@@ -23,6 +25,27 @@ function buildManifest(appName: string, appDescription: string): Partial<Manifes
       { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
       { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
+  };
+}
+
+function microlighterGrammars(): Plugin {
+  const entry = fileURLToPath(import.meta.resolve('microlighter'));
+  const source = resolve(dirname(entry), 'grammars');
+  return {
+    name: 'microlighter-grammars',
+    enforce: 'post',
+    generateBundle() {
+      for (const file of readdirSync(source)) {
+        if (!file.endsWith('.js')) {
+          continue;
+        }
+        this.emitFile({
+          type: 'asset',
+          fileName: `assets/grammars/${file}`,
+          source: readFileSync(resolve(source, file), 'utf8'),
+        });
+      }
+    },
   };
 }
 
@@ -80,6 +103,9 @@ export default defineConfig(({ mode }) => {
         '@root': resolve(__dirname, '.'),
       },
     },
+    optimizeDeps: {
+      exclude: ['microlighter'],
+    },
     server: {
       // The backend sends no CORS headers, so the dev server proxies /api to it.
       proxy: {
@@ -103,6 +129,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       vue(),
       manifestDevPlugin(appName, appDescription),
+      microlighterGrammars(),
       VitePWA({
         registerType: 'autoUpdate',
         disable: isDesktopBuild,

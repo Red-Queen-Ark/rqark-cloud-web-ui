@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { syntaxThemeFor } from '@/config/syntaxTheme';
 
 export type ThemeFamily = 'base' | 'gqs' | 'redqueen' | 'eva' | 'matrix';
 
@@ -44,6 +45,7 @@ export const useThemeStore = defineStore('themeStore', {
   actions: {
     apply() {
       document.documentElement.setAttribute('data-theme', this.theme);
+      document.documentElement.setAttribute('data-syntax-theme', syntaxThemeFor(this.family));
 
       document.documentElement.style.colorScheme = this.resolvedMode;
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[this.resolvedMode]);
