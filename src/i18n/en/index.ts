@@ -13,6 +13,7 @@ import { home } from './home';
 import { agents } from './agents';
 import { providers } from './providers';
 import { apiKeys } from './apiKeys';
+import { devices } from './devices';
 import { chat } from './chat';
 import { sessions } from './sessions';
 import { users } from './users';
@@ -46,6 +47,7 @@ export const basis = {
   agents,
   providers,
   apiKeys,
+  devices,
   chat,
   sessions,
   users,

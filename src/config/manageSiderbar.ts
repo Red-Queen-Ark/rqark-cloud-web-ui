@@ -1,6 +1,7 @@
 import AgentIcon from '@/components/svg/AgentIcon.vue';
 import BoltIcon from '@/components/svg/BoltIcon.vue';
 import CogIcon from '@/components/svg/CogIcon.vue';
+import DevicesIcon from '@/components/svg/DevicesIcon.vue';
 import GroupIcon from '@/components/svg/GroupIcon.vue';
 import GridIcon from '@/components/svg/GridIcon.vue';
 import KeyIcon from '@/components/svg/KeyIcon.vue';
@@ -110,6 +111,13 @@ export const manageSiderItems: SiderItem[] = [
     i18nKey: 'providers.title',
     subtitleKey: 'providers.subtitle',
     icon: ProviderIcon,
+    group: 'system',
+  },
+  {
+    pageId: 'devices',
+    i18nKey: 'devices.title',
+    subtitleKey: 'devices.subtitle',
+    icon: DevicesIcon,
     group: 'system',
   },
   {

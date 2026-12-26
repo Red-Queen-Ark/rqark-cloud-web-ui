@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { MockAgent, MockAgentDefault, MockApiKey, MockGroup, MockProvider, MockSession, MockUser } from '../support/mock-backend';
+import type { MockAgent, MockAgentDefault, MockApiKey, MockDevice, MockGroup, MockProvider, MockSession, MockUser } from '../support/mock-backend';
 import { boss, mockBackend, seedSession } from '../support/mock-backend';
 import { waitForShellStyles } from '../support/styles';
 import { expectRowActionsReachable } from '../support/table';
@@ -247,6 +247,16 @@ const wideApiKeys: MockApiKey[] = [
   },
 ];
 
+const wideDevices: MockDevice[] = [
+  {
+    id: 'device-1',
+    device_id: '4d1f6a3c-9b27-4e58-8c0a-1f2e3d4c5b6a',
+    name: 'cideploypipelineproductioncanaryrolloutlaptop',
+    last_seen_at: '2026-04-06T07:08:09Z',
+    created_at: '2026-04-05T06:07:08Z',
+  },
+];
+
 const wideSessions: MockSession[] = [
   {
     id: 'session-1',
@@ -272,6 +282,7 @@ const listPages = [
   { label: 'groups', path: '/en/manage/groups' },
   { label: 'providers', path: '/en/manage/providers' },
   { label: 'API keys', path: '/en/manage/api-keys' },
+  { label: 'devices', path: '/en/manage/devices' },
 ];
 
 /**
@@ -292,6 +303,7 @@ for (const { label, path } of listPages) {
         groups: wideGroups,
         providers: wideProviders,
         apiKeys: wideApiKeys,
+        devices: wideDevices,
         sessions: wideSessions,
         agentDefaults: wideAgentDefaults,
       });
@@ -361,6 +373,14 @@ const manyApiKeys: MockApiKey[] = manyRows((index) => ({
   created_at: '2026-04-05T06:07:08Z',
 }));
 
+const manyDevices: MockDevice[] = manyRows((index) => ({
+  id: `device-${index}`,
+  device_id: `4d1f6a3c-9b27-4e58-8c0a-1f2e3d4c5b${index}`,
+  name: `device${index}`,
+  last_seen_at: '2026-04-06T07:08:09Z',
+  created_at: '2026-04-05T06:07:08Z',
+}));
+
 const manySessions: MockSession[] = manyRows((index) => ({
   id: `session-${index}`,
   title: `Session ${index}`,
@@ -386,6 +406,7 @@ async function seedManyRows(page: Page): Promise<void> {
     groups: manyGroups,
     providers: manyProviders,
     apiKeys: manyApiKeys,
+    devices: manyDevices,
     sessions: manySessions,
     agentDefaults: manyAgentDefaults,
   });
@@ -432,6 +453,7 @@ for (const { label, path } of listPages) {
       groups: wideGroups,
       providers: wideProviders,
       apiKeys: wideApiKeys,
+      devices: wideDevices,
       sessions: wideSessions,
       agentDefaults: wideAgentDefaults,
     });

@@ -63,6 +63,15 @@ export interface MockApiKey {
   created_at: string;
 }
 
+export interface MockDevice {
+  id: string;
+  device_id: string;
+  name: string;
+  last_seen_at: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface MockSessionMessage {
   seq?: number;
   role?: string;
@@ -253,6 +262,7 @@ export interface MockBackend {
   tasks: MockTask[];
   taskRuns: MockTaskRun[];
   todos: MockTodo[];
+  devices: MockDevice[];
   projects: MockProject[];
   userConfig: Record<string, unknown>;
   /** The default agent per session source, held as the agent id the API stores. */
@@ -282,6 +292,8 @@ export interface MockBackendOptions {
   providers?: MockProvider[];
   /** Replaces the seeded API key list. */
   apiKeys?: MockApiKey[];
+  /** Replaces the seeded device list. */
+  devices?: MockDevice[];
   /** Replaces the seeded session list. */
   sessions?: MockSession[];
   /** Replaces the seeded task list. */
@@ -411,6 +423,7 @@ export async function mockBackend(page_: Page, options: MockBackendOptions = {})
     tasks: copyRows(options.tasks),
     taskRuns: copyRows(options.taskRuns),
     todos: copyRows(options.todos),
+    devices: copyRows(options.devices),
     userConfig: options.userConfig ?? {},
     agentDefaults: normalizeAgentDefaults(options.agentDefaults),
     sops: copyRows(options.sops),
@@ -952,6 +965,47 @@ export async function mockBackend(page_: Page, options: MockBackendOptions = {})
           key.is_active = false;
           key.revoked_at = '2026-04-06T07:08:09Z';
           key.revoked_message = 'user_deleted';
+          return route.fulfill({ status: 204, body: '' });
+        }
+      }
+
+      if (path === '/devices' && method === 'GET') {
+        return json(route, 200, state.devices);
+      }
+
+      if (path === '/devices' && method === 'POST') {
+        const deviceId = String(body?.device_id ?? `device-${state.devices.length + 1}`);
+        const existing = state.devices.find((candidate) => candidate.device_id === deviceId);
+        if (existing) {
+          return json(route, 200, existing);
+        }
+        const created: MockDevice = {
+          id: `device-${state.devices.length + 1}`,
+          device_id: deviceId,
+          name: String(body?.name ?? ''),
+          last_seen_at: WRITE_TIMESTAMP,
+          created_at: WRITE_TIMESTAMP,
+          updated_at: WRITE_TIMESTAMP,
+        };
+        state.devices.push(created);
+        return json(route, 201, created);
+      }
+
+      const deviceMatch = /^\/devices\/([^/]+)$/.exec(path);
+      if (deviceMatch) {
+        const device = state.devices.find((candidate) => candidate.device_id === deviceMatch[1]);
+        if (!device) {
+          return json(route, 404, error(404, 'NOT_FOUND', 'Device not found.').body);
+        }
+        if (method === 'PATCH') {
+          if (body?.name !== undefined) {
+            device.name = String(body.name);
+          }
+          device.updated_at = WRITE_TIMESTAMP;
+          return json(route, 200, device);
+        }
+        if (method === 'DELETE') {
+          state.devices = state.devices.filter((candidate) => candidate.device_id !== device.device_id);
           return route.fulfill({ status: 204, body: '' });
         }
       }

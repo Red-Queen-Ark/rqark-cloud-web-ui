@@ -2,7 +2,7 @@
 
 import { type Client, formDataBodySerializer, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAgentDefaultsBySourceData, DeleteAgentDefaultsBySourceErrors, DeleteAgentDefaultsBySourceResponses, DeleteAgentsByUuidData, DeleteAgentsByUuidErrors, DeleteAgentsByUuidResponses, DeleteApiKeysByUuidData, DeleteApiKeysByUuidErrors, DeleteApiKeysByUuidResponses, DeleteGroupsByUuidData, DeleteGroupsByUuidErrors, DeleteGroupsByUuidResponses, DeleteGroupsByUuidUsersByUserUuidData, DeleteGroupsByUuidUsersByUserUuidErrors, DeleteGroupsByUuidUsersByUserUuidResponses, DeleteMemoryByUuidData, DeleteMemoryByUuidErrors, DeleteMemoryByUuidResponses, DeleteMemoryStateData, DeleteMemoryStateErrors, DeleteMemoryStateResponses, DeleteProjectsByUuidData, DeleteProjectsByUuidErrors, DeleteProjectsByUuidResponses, DeleteProvidersByUuidData, DeleteProvidersByUuidErrors, DeleteProvidersByUuidResponses, DeleteSessionsByUuidData, DeleteSessionsByUuidErrors, DeleteSessionsByUuidResponses, DeleteSkillsByNameData, DeleteSkillsByNameErrors, DeleteSkillsByNameResponses, DeleteSopsBySlugData, DeleteSopsBySlugErrors, DeleteSopsBySlugResponses, DeleteSystemConfigByKeyData, DeleteSystemConfigByKeyErrors, DeleteSystemConfigByKeyResponses, DeleteTasksByUuidData, DeleteTasksByUuidErrors, DeleteTasksByUuidResponses, DeleteTodosByUuidData, DeleteTodosByUuidErrors, DeleteTodosByUuidResponses, DeleteUserConfigByKeyData, DeleteUserConfigByKeyErrors, DeleteUserConfigByKeyResponses, DeleteUsersByUuidData, DeleteUsersByUuidErrors, DeleteUsersByUuidResponses, GetAgentDefaultsBySourceData, GetAgentDefaultsBySourceErrors, GetAgentDefaultsBySourceResponses, GetAgentDefaultsData, GetAgentDefaultsErrors, GetAgentDefaultsResponses, GetAgentsByUuidData, GetAgentsByUuidErrors, GetAgentsByUuidResponses, GetAgentsData, GetAgentsErrors, GetAgentsNamesData, GetAgentsNamesErrors, GetAgentsNamesResponses, GetAgentsResponses, GetApiKeysData, GetApiKeysErrors, GetApiKeysResponses, GetGroupsByUuidData, GetGroupsByUuidErrors, GetGroupsByUuidResponses, GetGroupsByUuidUsersData, GetGroupsByUuidUsersErrors, GetGroupsByUuidUsersResponses, GetGroupsData, GetGroupsErrors, GetGroupsResponses, GetMemoryByUuidData, GetMemoryByUuidErrors, GetMemoryByUuidResponses, GetMemoryData, GetMemoryErrors, GetMemoryResponses, GetMemoryStateData, GetMemoryStateErrors, GetMemoryStateResponses, GetPingData, GetPingResponses, GetProjectsByUuidData, GetProjectsByUuidErrors, GetProjectsByUuidResponses, GetProjectsData, GetProjectsErrors, GetProjectsResponses, GetProvidersByUuidData, GetProvidersByUuidErrors, GetProvidersByUuidResponses, GetProvidersData, GetProvidersErrors, GetProvidersModelsData, GetProvidersModelsErrors, GetProvidersModelsResponses, GetProvidersResponses, GetSessionsByUuidData, GetSessionsByUuidErrors, GetSessionsByUuidMessagesData, GetSessionsByUuidMessagesErrors, GetSessionsByUuidMessagesResponses, GetSessionsByUuidResponses, GetSessionsData, GetSessionsErrors, GetSessionsResponses, GetSkillsByNameDownloadData, GetSkillsByNameDownloadErrors, GetSkillsByNameDownloadResponses, GetSkillsData, GetSkillsErrors, GetSkillsResponses, GetSopsBySlugData, GetSopsBySlugErrors, GetSopsBySlugResponses, GetSopsData, GetSopsErrors, GetSopsResponses, GetSwaggerJsonData, GetSwaggerJsonResponses, GetSwaggerYmlData, GetSwaggerYmlResponses, GetSystemConfig2Data, GetSystemConfig2Responses, GetSystemConfigData, GetSystemConfigErrors, GetSystemConfigResponses, GetTasksByUuidData, GetTasksByUuidErrors, GetTasksByUuidResponses, GetTasksByUuidRunsData, GetTasksByUuidRunsErrors, GetTasksByUuidRunsResponses, GetTasksData, GetTasksErrors, GetTasksResponses, GetTodosByUuidData, GetTodosByUuidErrors, GetTodosByUuidResponses, GetTodosData, GetTodosErrors, GetTodosResponses, GetUserConfigData, GetUserConfigErrors, GetUserConfigResponses, GetUsersByUuidData, GetUsersByUuidErrors, GetUsersByUuidResponses, GetUsersData, GetUsersErrors, GetUsersMeData, GetUsersMeErrors, GetUsersMeResponses, GetUsersResponses, GetVersionData, GetVersionResponses, OptionsSwaggerJsonData, OptionsSwaggerJsonResponses, PatchApiKeysByUuidData, PatchApiKeysByUuidErrors, PatchApiKeysByUuidResponses, PatchGroupsByUuidData, PatchGroupsByUuidErrors, PatchGroupsByUuidResponses, PatchMemoryByUuidData, PatchMemoryByUuidErrors, PatchMemoryByUuidResponses, PatchSopsBySlugData, PatchSopsBySlugErrors, PatchSopsBySlugResponses, PatchUsersByUuidData, PatchUsersByUuidErrors, PatchUsersByUuidResponses, PatchUsersMeData, PatchUsersMeErrors, PatchUsersMeResponses, PostAgentsData, PostAgentsErrors, PostAgentsResponses, PostApiKeysData, PostApiKeysErrors, PostApiKeysResponses, PostAuthForgotPasswordData, PostAuthForgotPasswordErrors, PostAuthForgotPasswordResponses, PostAuthLoginData, PostAuthLoginErrors, PostAuthLoginResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostAuthRegisterData, PostAuthRegisterErrors, PostAuthRegisterResponses, PostAuthResetPasswordData, PostAuthResetPasswordErrors, PostAuthResetPasswordResponses, PostChatByUuidChatCompletionsData, PostChatByUuidChatCompletionsErrors, PostChatByUuidChatCompletionsResponses, PostChatData, PostChatErrors, PostChatResponses, PostGroupsData, PostGroupsErrors, PostGroupsResponses, PostMemoryData, PostMemoryErrors, PostMemoryPromptData, PostMemoryPromptErrors, PostMemoryPromptResponses, PostMemoryResponses, PostMemorySearchData, PostMemorySearchErrors, PostMemorySearchResponses, PostProjectsData, PostProjectsErrors, PostProjectsResponses, PostProvidersData, PostProvidersErrors, PostProvidersResponses, PostSessionsData, PostSessionsErrors, PostSessionsResponses, PostSkillsData, PostSkillsErrors, PostSkillsResponses, PostSopsData, PostSopsErrors, PostSopsResponses, PostTasksByUuidRunData, PostTasksByUuidRunErrors, PostTasksByUuidRunResponses, PostTasksData, PostTasksErrors, PostTasksResponses, PostTodosData, PostTodosErrors, PostTodosResponses, PostUsageData, PostUsageErrors, PostUsageResponses, PostUsersData, PostUsersErrors, PostUsersResponses, PutAgentDefaultsBySourceData, PutAgentDefaultsBySourceErrors, PutAgentDefaultsBySourceResponses, PutAgentsByUuidData, PutAgentsByUuidErrors, PutAgentsByUuidResponses, PutGroupsByUuidUsersByUserUuidData, PutGroupsByUuidUsersByUserUuidErrors, PutGroupsByUuidUsersByUserUuidResponses, PutMemoryStateData, PutMemoryStateErrors, PutMemoryStateResponses, PutProjectsByUuidData, PutProjectsByUuidErrors, PutProjectsByUuidResponses, PutProvidersByUuidData, PutProvidersByUuidErrors, PutProvidersByUuidPriorityData, PutProvidersByUuidPriorityErrors, PutProvidersByUuidPriorityResponses, PutProvidersByUuidResponses, PutSessionsByUuidData, PutSessionsByUuidErrors, PutSessionsByUuidResponses, PutSystemConfigByKeyData, PutSystemConfigByKeyErrors, PutSystemConfigByKeyResponses, PutTasksByUuidData, PutTasksByUuidErrors, PutTasksByUuidResponses, PutTodosByUuidData, PutTodosByUuidErrors, PutTodosByUuidResponses, PutUserConfigByKeyData, PutUserConfigByKeyErrors, PutUserConfigByKeyResponses, PutUsersByUuidPasswordData, PutUsersByUuidPasswordErrors, PutUsersByUuidPasswordResponses, PutUsersMePasswordData, PutUsersMePasswordErrors, PutUsersMePasswordResponses } from './types.gen';
+import type { DeleteAgentDefaultsBySourceData, DeleteAgentDefaultsBySourceErrors, DeleteAgentDefaultsBySourceResponses, DeleteAgentsByUuidData, DeleteAgentsByUuidErrors, DeleteAgentsByUuidResponses, DeleteApiKeysByUuidData, DeleteApiKeysByUuidErrors, DeleteApiKeysByUuidResponses, DeleteDevicesByUuidData, DeleteDevicesByUuidErrors, DeleteDevicesByUuidResponses, DeleteGroupsByUuidData, DeleteGroupsByUuidErrors, DeleteGroupsByUuidResponses, DeleteGroupsByUuidUsersByUserUuidData, DeleteGroupsByUuidUsersByUserUuidErrors, DeleteGroupsByUuidUsersByUserUuidResponses, DeleteMemoryByUuidData, DeleteMemoryByUuidErrors, DeleteMemoryByUuidResponses, DeleteMemoryStateData, DeleteMemoryStateErrors, DeleteMemoryStateResponses, DeleteProjectsByUuidData, DeleteProjectsByUuidErrors, DeleteProjectsByUuidResponses, DeleteProvidersByUuidData, DeleteProvidersByUuidErrors, DeleteProvidersByUuidResponses, DeleteSessionsByUuidData, DeleteSessionsByUuidErrors, DeleteSessionsByUuidResponses, DeleteSkillsByNameData, DeleteSkillsByNameErrors, DeleteSkillsByNameResponses, DeleteSopsBySlugData, DeleteSopsBySlugErrors, DeleteSopsBySlugResponses, DeleteSystemConfigByKeyData, DeleteSystemConfigByKeyErrors, DeleteSystemConfigByKeyResponses, DeleteTasksByUuidData, DeleteTasksByUuidErrors, DeleteTasksByUuidResponses, DeleteTodosByUuidData, DeleteTodosByUuidErrors, DeleteTodosByUuidResponses, DeleteUserConfigByKeyData, DeleteUserConfigByKeyErrors, DeleteUserConfigByKeyResponses, DeleteUsersByUuidData, DeleteUsersByUuidErrors, DeleteUsersByUuidResponses, GetAgentDefaultsBySourceData, GetAgentDefaultsBySourceErrors, GetAgentDefaultsBySourceResponses, GetAgentDefaultsData, GetAgentDefaultsErrors, GetAgentDefaultsResponses, GetAgentsByUuidData, GetAgentsByUuidErrors, GetAgentsByUuidResponses, GetAgentsData, GetAgentsErrors, GetAgentsNamesData, GetAgentsNamesErrors, GetAgentsNamesResponses, GetAgentsResponses, GetApiKeysData, GetApiKeysErrors, GetApiKeysResponses, GetDevicesByUuidData, GetDevicesByUuidErrors, GetDevicesByUuidResponses, GetDevicesData, GetDevicesErrors, GetDevicesResponses, GetGroupsByUuidData, GetGroupsByUuidErrors, GetGroupsByUuidResponses, GetGroupsByUuidUsersData, GetGroupsByUuidUsersErrors, GetGroupsByUuidUsersResponses, GetGroupsData, GetGroupsErrors, GetGroupsResponses, GetMemoryByUuidData, GetMemoryByUuidErrors, GetMemoryByUuidResponses, GetMemoryData, GetMemoryErrors, GetMemoryResponses, GetMemoryStateData, GetMemoryStateErrors, GetMemoryStateResponses, GetPingData, GetPingResponses, GetProjectsByUuidData, GetProjectsByUuidErrors, GetProjectsByUuidResponses, GetProjectsData, GetProjectsErrors, GetProjectsResponses, GetProvidersByUuidData, GetProvidersByUuidErrors, GetProvidersByUuidResponses, GetProvidersData, GetProvidersErrors, GetProvidersModelsData, GetProvidersModelsErrors, GetProvidersModelsResponses, GetProvidersResponses, GetSessionsByUuidData, GetSessionsByUuidErrors, GetSessionsByUuidMessagesData, GetSessionsByUuidMessagesErrors, GetSessionsByUuidMessagesResponses, GetSessionsByUuidResponses, GetSessionsData, GetSessionsErrors, GetSessionsResponses, GetSkillsByNameDownloadData, GetSkillsByNameDownloadErrors, GetSkillsByNameDownloadResponses, GetSkillsData, GetSkillsErrors, GetSkillsResponses, GetSopsBySlugData, GetSopsBySlugErrors, GetSopsBySlugResponses, GetSopsData, GetSopsErrors, GetSopsResponses, GetSwaggerJsonData, GetSwaggerJsonResponses, GetSwaggerYmlData, GetSwaggerYmlResponses, GetSystemConfig2Data, GetSystemConfig2Responses, GetSystemConfigData, GetSystemConfigErrors, GetSystemConfigResponses, GetTasksByUuidData, GetTasksByUuidErrors, GetTasksByUuidResponses, GetTasksByUuidRunsData, GetTasksByUuidRunsErrors, GetTasksByUuidRunsResponses, GetTasksData, GetTasksErrors, GetTasksResponses, GetTodosByUuidData, GetTodosByUuidErrors, GetTodosByUuidResponses, GetTodosData, GetTodosErrors, GetTodosResponses, GetUserConfigData, GetUserConfigErrors, GetUserConfigResponses, GetUsersByUuidData, GetUsersByUuidErrors, GetUsersByUuidResponses, GetUsersData, GetUsersErrors, GetUsersMeData, GetUsersMeErrors, GetUsersMeResponses, GetUsersResponses, GetVersionData, GetVersionResponses, OptionsSwaggerJsonData, OptionsSwaggerJsonResponses, PatchApiKeysByUuidData, PatchApiKeysByUuidErrors, PatchApiKeysByUuidResponses, PatchDevicesByUuidData, PatchDevicesByUuidErrors, PatchDevicesByUuidResponses, PatchGroupsByUuidData, PatchGroupsByUuidErrors, PatchGroupsByUuidResponses, PatchMemoryByUuidData, PatchMemoryByUuidErrors, PatchMemoryByUuidResponses, PatchSopsBySlugData, PatchSopsBySlugErrors, PatchSopsBySlugResponses, PatchUsersByUuidData, PatchUsersByUuidErrors, PatchUsersByUuidResponses, PatchUsersMeData, PatchUsersMeErrors, PatchUsersMeResponses, PostAgentsData, PostAgentsErrors, PostAgentsResponses, PostApiKeysData, PostApiKeysErrors, PostApiKeysResponses, PostAuthForgotPasswordData, PostAuthForgotPasswordErrors, PostAuthForgotPasswordResponses, PostAuthLoginData, PostAuthLoginErrors, PostAuthLoginResponses, PostAuthRefreshData, PostAuthRefreshErrors, PostAuthRefreshResponses, PostAuthRegisterData, PostAuthRegisterErrors, PostAuthRegisterResponses, PostAuthResetPasswordData, PostAuthResetPasswordErrors, PostAuthResetPasswordResponses, PostChatByUuidChatCompletionsData, PostChatByUuidChatCompletionsErrors, PostChatByUuidChatCompletionsResponses, PostChatData, PostChatErrors, PostChatResponses, PostDevicesData, PostDevicesErrors, PostDevicesResponses, PostGroupsData, PostGroupsErrors, PostGroupsResponses, PostMemoryData, PostMemoryErrors, PostMemoryPromptData, PostMemoryPromptErrors, PostMemoryPromptResponses, PostMemoryResponses, PostMemorySearchData, PostMemorySearchErrors, PostMemorySearchResponses, PostProjectsData, PostProjectsErrors, PostProjectsResponses, PostProvidersData, PostProvidersErrors, PostProvidersResponses, PostSessionsData, PostSessionsErrors, PostSessionsResponses, PostSkillsData, PostSkillsErrors, PostSkillsResponses, PostSopsData, PostSopsErrors, PostSopsResponses, PostTasksByUuidRunData, PostTasksByUuidRunErrors, PostTasksByUuidRunResponses, PostTasksData, PostTasksErrors, PostTasksResponses, PostTodosData, PostTodosErrors, PostTodosResponses, PostUsageData, PostUsageErrors, PostUsageResponses, PostUsersData, PostUsersErrors, PostUsersResponses, PutAgentDefaultsBySourceData, PutAgentDefaultsBySourceErrors, PutAgentDefaultsBySourceResponses, PutAgentsByUuidData, PutAgentsByUuidErrors, PutAgentsByUuidResponses, PutGroupsByUuidUsersByUserUuidData, PutGroupsByUuidUsersByUserUuidErrors, PutGroupsByUuidUsersByUserUuidResponses, PutMemoryStateData, PutMemoryStateErrors, PutMemoryStateResponses, PutProjectsByUuidData, PutProjectsByUuidErrors, PutProjectsByUuidResponses, PutProvidersByUuidData, PutProvidersByUuidErrors, PutProvidersByUuidPriorityData, PutProvidersByUuidPriorityErrors, PutProvidersByUuidPriorityResponses, PutProvidersByUuidResponses, PutSessionsByUuidData, PutSessionsByUuidErrors, PutSessionsByUuidResponses, PutSystemConfigByKeyData, PutSystemConfigByKeyErrors, PutSystemConfigByKeyResponses, PutTasksByUuidData, PutTasksByUuidErrors, PutTasksByUuidResponses, PutTodosByUuidData, PutTodosByUuidErrors, PutTodosByUuidResponses, PutUserConfigByKeyData, PutUserConfigByKeyErrors, PutUserConfigByKeyResponses, PutUsersByUuidPasswordData, PutUsersByUuidPasswordErrors, PutUsersByUuidPasswordResponses, PutUsersMePasswordData, PutUsersMePasswordErrors, PutUsersMePasswordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -406,6 +406,104 @@ export const postChatByUuidChatCompletions = <ThrowOnError extends boolean = fal
             }
         ],
         url: '/chat/{uuid}/chat/completions',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * List devices
+ *
+ * Returns every device of the caller, ordered by creation time. Not paginated: it is one account's own device list.
+ */
+export const getDevices = <ThrowOnError extends boolean = false>(options?: Options<GetDevicesData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetDevicesResponses, GetDevicesErrors, ThrowOnError>({
+        security: [
+            {
+                name: 'Authorization',
+                type: 'apiKey'
+            }
+        ],
+        url: '/devices',
+        ...options
+    });
+};
+
+/**
+ * Register a device
+ *
+ * Registers the caller's device under the uuid it carries. A repeat of the same device_id for the same user answers 200 with the stored device instead of an error. A new device answers 201 with a Location header.
+ */
+export const postDevices = <ThrowOnError extends boolean = false>(options: Options<PostDevicesData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostDevicesResponses, PostDevicesErrors, ThrowOnError>({
+        security: [
+            {
+                name: 'Authorization',
+                type: 'apiKey'
+            }
+        ],
+        url: '/devices',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Delete a device
+ *
+ * Hard delete of one of the caller's devices, addressed by its device_id. Another user's device is reported as 404.
+ */
+export const deleteDevicesByUuid = <ThrowOnError extends boolean = false>(options: Options<DeleteDevicesByUuidData, ThrowOnError>) => {
+    return (options.client ?? client).delete<DeleteDevicesByUuidResponses, DeleteDevicesByUuidErrors, ThrowOnError>({
+        security: [
+            {
+                name: 'Authorization',
+                type: 'apiKey'
+            }
+        ],
+        url: '/devices/{uuid}',
+        ...options
+    });
+};
+
+/**
+ * Get a device
+ *
+ * Returns one of the caller's devices, addressed by its device_id. Another user's device is reported as 404.
+ */
+export const getDevicesByUuid = <ThrowOnError extends boolean = false>(options: Options<GetDevicesByUuidData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetDevicesByUuidResponses, GetDevicesByUuidErrors, ThrowOnError>({
+        security: [
+            {
+                name: 'Authorization',
+                type: 'apiKey'
+            }
+        ],
+        url: '/devices/{uuid}',
+        ...options
+    });
+};
+
+/**
+ * Rename a device
+ *
+ * Sets the display name of one of the caller's devices, addressed by its device_id. Another user's device is reported as 404.
+ */
+export const patchDevicesByUuid = <ThrowOnError extends boolean = false>(options: Options<PatchDevicesByUuidData, ThrowOnError>) => {
+    return (options.client ?? client).patch<PatchDevicesByUuidResponses, PatchDevicesByUuidErrors, ThrowOnError>({
+        security: [
+            {
+                name: 'Authorization',
+                type: 'apiKey'
+            }
+        ],
+        url: '/devices/{uuid}',
         ...options,
         headers: {
             'Content-Type': 'application/json',
