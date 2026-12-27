@@ -13,6 +13,32 @@
   color-scheme: dark;
 }
 
+[data-syntax-theme='github'] {
+  --syntax-comment: light-dark(#5e666e, #8b949e);
+  --syntax-keyword: light-dark(#c7212c, #ff7b72);
+  --syntax-function: light-dark(#784acd, #d2a8ff);
+  --syntax-type: light-dark(#784acd, #d2a8ff);
+  --syntax-selector: light-dark(#784acd, #d2a8ff);
+  --syntax-deleted: light-dark(#c7212c, #ff7b72);
+}
+
 [data-syntax-theme='tokyo-night'] {
-  --syntax-comment: light-dark(#6b7280, #5b6b8c);
+  --syntax-comment: light-dark(#696b72, #7f85a5);
+}
+
+[data-syntax-theme='dracula'] {
+  --syntax-comment: light-dark(#576592, #6d7caa);
+  --syntax-string: light-dark(#786500, #f1fa8c);
+  --syntax-function: light-dark(#137736, #50fa7b);
+  --syntax-type: light-dark(#07717d, #8be9fd);
+  --syntax-property: light-dark(#07717d, #8be9fd);
+  --syntax-selector: light-dark(#137736, #50fa7b);
+  --syntax-inserted: light-dark(#137736, #50fa7b);
+}
+
+[data-syntax-theme='gruvbox'] {
+  --syntax-comment: #a29689;
+  --syntax-keyword: #fc6857;
+  --syntax-tag: #fc6857;
+  --syntax-deleted: #fc6857;
 }
