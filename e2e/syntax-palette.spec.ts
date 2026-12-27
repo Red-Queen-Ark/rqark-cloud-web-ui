@@ -42,21 +42,26 @@ for (const family of FAMILIES) {
           const [hi, lo] = a > b ? [a, b] : [b, a];
           return (hi + 0.05) / (lo + 0.05);
         };
-        const source = document.createElement('div');
-        source.style.backgroundColor = 'var(--color-base-300)';
-        document.body.appendChild(source);
-        const surface = getComputedStyle(source).backgroundColor;
-        source.remove();
-        return Object.fromEntries(
+
+        const block = document.createElement('div');
+        block.className = 'markdown-body';
+        block.innerHTML = '<pre><code class="language-python">def greet(): pass</code></pre>';
+        document.body.appendChild(block);
+        const pre = block.querySelector('pre') as HTMLElement;
+        const surface = getComputedStyle(pre).backgroundColor;
+
+        const ratios = Object.fromEntries(
           tokens.map((token) => {
-            const probe = document.createElement('div');
+            const probe = document.createElement('span');
             probe.style.color = `var(--syntax-${token})`;
-            document.body.appendChild(probe);
+            pre.appendChild(probe);
             const colour = getComputedStyle(probe).color;
             probe.remove();
             return [token, contrast(colour, surface)];
           }),
         );
+        block.remove();
+        return ratios;
       }, TOKENS);
 
       const dim = Object.entries(ratios).filter(([, ratio]) => ratio < 3);
