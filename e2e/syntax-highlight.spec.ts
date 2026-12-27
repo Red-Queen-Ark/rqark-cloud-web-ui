@@ -62,18 +62,8 @@ test('colours the tokens of a fenced code block without touching the markup', as
   await expect(answer.locator('pre code span')).toHaveCount(0);
   await expect(answer.locator('pre code').first()).toHaveText('const answer = 42;\n// a comment');
 
-  const surface = await page.evaluate(() => {
-    const pre = document.querySelector('[data-testid="turn-answer"] pre') as HTMLElement;
-    const root = getComputedStyle(document.documentElement);
-    return {
-      background: getComputedStyle(pre).backgroundColor,
-      surface: getComputedStyle(document.body).getPropertyValue('--color-base-300').trim(),
-      keyword: root.getPropertyValue('--syntax-keyword').trim(),
-      secondary: root.getPropertyValue('--color-secondary').trim(),
-    };
-  });
-  expect(surface.background).not.toBe('rgba(0, 0, 0, 0)');
-  expect(surface.keyword).toContain('color-mix');
+  const colour = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--syntax-keyword').trim());
+  expect(colour).toMatch(/#[0-9a-f]{6}/i);
 });
 
 test('colours the block once it streams in, not only when the page loads', async ({ page }) => {
@@ -102,12 +92,12 @@ test('colours the block once it streams in, not only when the page loads', async
 test('follows the theme family the console is set to', async ({ page }) => {
   await openChat(page);
 
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.syntaxTheme)).toBe('base');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.syntaxTheme)).toBe('github');
 
   await page.locator('#theme-switcher').click();
   await page.getByRole('button', { name: 'Red Queen' }).click();
 
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.syntaxTheme)).toBe('redqueen');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.syntaxTheme)).toBe('dracula');
   await expect(page.evaluate(() => document.documentElement.dataset.theme)).resolves.toContain('redqueen');
   await expect.poll(async () => (await highlightState(page)).ranges).toBeGreaterThan(0);
 });

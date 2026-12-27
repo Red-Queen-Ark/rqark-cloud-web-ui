@@ -1,0 +1,18 @@
+@import 'microlighter/themes/github.css';
+@import 'microlighter/themes/tokyo-night.css';
+@import 'microlighter/themes/dracula.css';
+@import 'microlighter/themes/gruvbox.css';
+@import './syntax/matrix.css';
+
+[data-syntax-theme] pre:has(code) {
+  background-color: var(--color-base-300);
+  color: var(--color-base-content);
+}
+
+[data-theme^='eva'] pre:has(code) {
+  color-scheme: dark;
+}
+
+[data-syntax-theme='tokyo-night'] {
+  --syntax-comment: light-dark(#6b7280, #5b6b8c);
+}
