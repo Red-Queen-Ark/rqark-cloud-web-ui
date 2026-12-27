@@ -64,7 +64,7 @@ for (const family of FAMILIES) {
         return ratios;
       }, TOKENS);
 
-      const dim = Object.entries(ratios).filter(([, ratio]) => ratio < 4.5);
+      const dim = Object.entries(ratios).filter(([, ratio]) => ratio < 7);
       expect(dim).toEqual([]);
     });
   }

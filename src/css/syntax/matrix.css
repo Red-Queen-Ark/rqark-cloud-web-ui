@@ -1,19 +1,19 @@
 [data-syntax-theme='matrix'] {
   --syntax-background: light-dark(#f1fff5, #000703);
   --syntax-foreground: light-dark(#00381a, #a6ffc4);
-  --syntax-comment: light-dark(#4a7159, #658d71);
-  --syntax-keyword: light-dark(#007a31, #00ff41);
-  --syntax-operator: light-dark(#0d6b45, #3bff8f);
-  --syntax-string: light-dark(#006f7a, #3ddc97);
-  --syntax-constant: light-dark(#7a5a00, #ffd23f);
-  --syntax-function: light-dark(#005f2e, #9dffbb);
-  --syntax-type: light-dark(#00694a, #6ee7a0);
+  --syntax-comment: light-dark(#375342, #92ae9a);
+  --syntax-keyword: light-dark(#005a24, #00ff41);
+  --syntax-operator: light-dark(#0b5838, #3bff8f);
+  --syntax-string: light-dark(#00555d, #3ddc97);
+  --syntax-constant: light-dark(#634900, #ffd23f);
+  --syntax-function: light-dark(#00592b, #9dffbb);
+  --syntax-type: light-dark(#00583e, #6ee7a0);
   --syntax-variable: light-dark(#00381a, #a6ffc4);
-  --syntax-property: light-dark(#0a6b55, #7dfac0);
-  --syntax-tag: light-dark(#007a31, #00ff41);
-  --syntax-selector: light-dark(#00694a, #6ee7a0);
-  --syntax-inserted: light-dark(#007a31, #00ff41);
-  --syntax-deleted: light-dark(#b3261e, #ff4d5e);
+  --syntax-property: light-dark(#085745, #7dfac0);
+  --syntax-tag: light-dark(#005a24, #00ff41);
+  --syntax-selector: light-dark(#00583e, #6ee7a0);
+  --syntax-inserted: light-dark(#005a24, #00ff41);
+  --syntax-deleted: light-dark(#942019, #ff808c);
   color-scheme: light dark;
 }
 
