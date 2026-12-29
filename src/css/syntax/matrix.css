@@ -1,7 +1,7 @@
 [data-syntax-theme='matrix'] {
   --syntax-background: light-dark(#f1fff5, #000703);
   --syntax-foreground: light-dark(#00381a, #a6ffc4);
-  --syntax-comment: light-dark(#375342, #92ae9a);
+  --syntax-comment: light-dark(#527e63, #558062);
   --syntax-keyword: light-dark(#005a24, #00ff41);
   --syntax-operator: light-dark(#0b5838, #3bff8f);
   --syntax-string: light-dark(#00555d, #3ddc97);

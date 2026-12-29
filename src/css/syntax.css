@@ -5,7 +5,7 @@
 @import './syntax/matrix.css';
 
 [data-syntax-theme] pre:has(code) {
-  background-color: var(--color-base-300);
+  background-color: var(--color-base-100);
   color: var(--color-base-content);
 }
 
@@ -13,66 +13,18 @@
   color-scheme: dark;
 }
 
-[data-syntax-theme='github'] {
-  --syntax-comment: light-dark(#454b51, #a3aab2);
-  --syntax-keyword: light-dark(#921820, #ff867e);
-  --syntax-operator: light-dark(#24292f, #c9d1d9);
-  --syntax-string: light-dark(#0a3069, #a5d6ff);
-  --syntax-constant: light-dark(#04479a, #79c0ff);
-  --syntax-function: light-dark(#573695, #d2a8ff);
-  --syntax-type: light-dark(#573695, #d2a8ff);
-  --syntax-variable: light-dark(#813000, #ffa657);
-  --syntax-property: light-dark(#04479a, #79c0ff);
-  --syntax-tag: light-dark(#0f5623, #7ee787);
-  --syntax-selector: light-dark(#573695, #d2a8ff);
-  --syntax-inserted: light-dark(#0f5623, #7ee787);
-  --syntax-deleted: light-dark(#921820, #ff867e);
-}
-
 [data-syntax-theme='tokyo-night'] {
-  --syntax-comment: light-dark(#4d4f54, #a4a9bf);
-  --syntax-keyword: light-dark(#65359d, #bb9af7);
-  --syntax-operator: light-dark(#00576c, #7dcfff);
-  --syntax-string: light-dark(#34590c, #9ece6a);
-  --syntax-constant: light-dark(#79401f, #ff9e64);
-  --syntax-function: light-dark(#244d94, #84a9f8);
-  --syntax-type: light-dark(#65359d, #bb9af7);
-  --syntax-variable: light-dark(#343b58, #c0caf5);
-  --syntax-property: light-dark(#2c5650, #73daca);
-  --syntax-tag: light-dark(#7b3b47, #f8889d);
-  --syntax-selector: light-dark(#244d94, #84a9f8);
-  --syntax-inserted: light-dark(#2c5650, #73daca);
-  --syntax-deleted: light-dark(#7b3b47, #f8889d);
+  --syntax-comment: light-dark(#74767e, #727a9d);
 }
 
 [data-syntax-theme='dracula'] {
-  --syntax-comment: light-dark(#3f4969, #949fc1);
-  --syntax-keyword: light-dark(#8f1254, #ff79c6);
-  --syntax-operator: light-dark(#8f1254, #ff79c6);
-  --syntax-string: light-dark(#574900, #f1fa8c);
-  --syntax-constant: light-dark(#583b85, #bd93f9);
-  --syntax-function: light-dark(#0e5627, #50fa7b);
-  --syntax-type: light-dark(#05525b, #8be9fd);
-  --syntax-variable: light-dark(#282a36, #f8f8f2);
-  --syntax-property: light-dark(#05525b, #8be9fd);
-  --syntax-tag: light-dark(#8f1254, #ff79c6);
-  --syntax-selector: light-dark(#0e5627, #50fa7b);
-  --syntax-inserted: light-dark(#0e5627, #50fa7b);
-  --syntax-deleted: light-dark(#8f1254, #ff79c6);
+  --syntax-comment: light-dark(#6272a4, #6676a6);
+  --syntax-string: light-dark(#887300, #f1fa8c);
+  --syntax-function: light-dark(#15853d, #50fa7b);
+  --syntax-selector: light-dark(#15853d, #50fa7b);
+  --syntax-inserted: light-dark(#15853d, #50fa7b);
 }
 
-[data-syntax-theme='gruvbox'] {
-  --syntax-comment: #c5bdb5;
-  --syntax-keyword: #fda89e;
-  --syntax-operator: #9fc990;
-  --syntax-string: #c1c443;
-  --syntax-constant: #feab67;
-  --syntax-function: #fabd2f;
-  --syntax-type: #e3b1be;
-  --syntax-variable: #ebdbb2;
-  --syntax-property: #acc3ba;
-  --syntax-tag: #fda89e;
-  --syntax-selector: #acc3ba;
-  --syntax-inserted: #c1c443;
-  --syntax-deleted: #fda89e;
+[data-syntax-theme='matrix'] {
+  --syntax-comment: light-dark(#527e63, #558062);
 }
