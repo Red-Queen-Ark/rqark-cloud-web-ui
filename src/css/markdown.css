@@ -107,6 +107,7 @@
   margin: 0.625rem 0;
   padding: 0.75rem;
   border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 22%, transparent);
   background-color: var(--color-base-300);
   overflow-x: auto;
   font-size: 0.75rem;
